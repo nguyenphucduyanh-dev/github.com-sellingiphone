@@ -8,54 +8,72 @@ namespace PhoneStore.Web.Controllers
     public class CartController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private const string CartSessionKey = "CartSessionKey";
+        private readonly ILogger<CartController> _logger;
+        private const string CartSessionKey = "PhoneStore_Cart_Session";
 
-        public CartController(ApplicationDbContext context)
+        public CartController(ApplicationDbContext context, ILogger<CartController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
-        // Lấy danh sách giỏ hàng hiện tại từ Session
-        private List<CartItem> GetCartItems()
+        private List<CartItem> GetCart()
         {
-            var cart = HttpContext.Session.Get<List<CartItem>>(CartSessionKey);
-            if (cart == null)
-            {
-                cart = new List<CartItem>();
-            }
-            return cart;
+            return HttpContext.Session.GetObject<List<CartItem>>(CartSessionKey) ?? new List<CartItem>();
         }
 
-        // Lưu lại giỏ hàng vào Session
-        private void SaveCartSession(List<CartItem> cart)
+        private void SaveCart(List<CartItem> cart)
         {
-            HttpContext.Session.Set(CartSessionKey, cart);
+            HttpContext.Session.SetObject(CartSessionKey, cart);
         }
 
-        // GET: /Cart/Index (Xem giỏ hàng)
+        // GET: /Cart/Index
         public IActionResult Index()
         {
-            var cart = GetCartItems();
+            var cart = GetCart();
             ViewBag.TotalAmount = cart.Sum(item => item.TotalPrice);
+            ViewBag.TotalQuantity = cart.Sum(item => item.Quantity);
             return View(cart);
         }
 
-        // POST: /Cart/AddToCart (Thêm sản phẩm vào giỏ)
+        // POST: /Cart/AddToCart
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddToCart(int productId, int quantity = 1)
         {
-            var product = await _context.Products.FindAsync(productId);
-            if (product == null)
+            if (quantity <= 0)
             {
-                return NotFound();
+                quantity = 1;
             }
 
-            var cart = GetCartItems();
-            var cartItem = cart.FirstOrDefault(p => p.ProductId == productId);
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == productId);
 
-            if (cartItem == null)
+            if (product == null)
             {
-                // Nếu sản phẩm chưa có trong giỏ, thêm mới
+                TempData["ErrorMessage"] = "Sản phẩm không tồn tại trong hệ thống.";
+                return RedirectToAction("Index", "Product");
+            }
+
+            if (product.Stock <= 0)
+            {
+                TempData["ErrorMessage"] = $"Sản phẩm \"{product.Name}\" hiện đã hết hàng.";
+                return RedirectToAction("Index", "Product");
+            }
+
+            var cart = GetCart();
+            var existingItem = cart.FirstOrDefault(c => c.ProductId == productId);
+
+            var desiredTotal = (existingItem?.Quantity ?? 0) + quantity;
+            if (desiredTotal > product.Stock)
+            {
+                TempData["ErrorMessage"] = $"Số lượng vượt quá tồn kho hiện tại ({product.Stock} máy).";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (existingItem == null)
+            {
                 cart.Add(new CartItem
                 {
                     ProductId = product.Id,
@@ -67,24 +85,79 @@ namespace PhoneStore.Web.Controllers
             }
             else
             {
-                // Nếu có rồi, tăng số lượng lên
-                cartItem.Quantity += quantity;
+                existingItem.Quantity += quantity;
+                existingItem.Price = product.Price;
+                existingItem.ProductName = product.Name;
             }
 
-            SaveCartSession(cart);
+            SaveCart(cart);
+            _logger.LogInformation("Đã thêm {Qty} sản phẩm ID={ProductId} vào giỏ hàng", quantity, productId);
+
+            TempData["SuccessMessage"] = $"Đã thêm \"{product.Name}\" vào giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Cart/Remove/5 (Xóa sản phẩm khỏi giỏ)
+        // POST: /Cart/UpdateQuantity
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateQuantity(int productId, int quantity)
+        {
+            var cart = GetCart();
+            var item = cart.FirstOrDefault(c => c.ProductId == productId);
+
+            if (item == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (quantity <= 0)
+            {
+                cart.Remove(item);
+                SaveCart(cart);
+                TempData["SuccessMessage"] = $"Đã xóa \"{item.ProductName}\" khỏi giỏ hàng.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var product = await _context.Products
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == productId);
+
+            if (product == null || quantity > product.Stock)
+            {
+                TempData["ErrorMessage"] = $"Số lượng tối đa có thể đặt cho \"{item.ProductName}\" là {product?.Stock ?? 0}.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            item.Quantity = quantity;
+            item.Price = product.Price;
+            SaveCart(cart);
+
+            TempData["SuccessMessage"] = $"Đã cập nhật số lượng \"{item.ProductName}\" thành {quantity}.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // GET: /Cart/Remove/5
         public IActionResult Remove(int id)
         {
-            var cart = GetCartItems();
-            var cartItem = cart.FirstOrDefault(p => p.ProductId == id);
-            if (cartItem != null)
+            var cart = GetCart();
+            var item = cart.FirstOrDefault(c => c.ProductId == id);
+            if (item != null)
             {
-                cart.Remove(cartItem);
-                SaveCartSession(cart);
+                cart.Remove(item);
+                SaveCart(cart);
+                TempData["SuccessMessage"] = $"Đã xóa \"{item.ProductName}\" khỏi giỏ hàng.";
             }
+
+            return RedirectToAction(nameof(Index));
+        }
+
+        // POST: /Cart/Clear
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Clear()
+        {
+            HttpContext.Session.Remove(CartSessionKey);
+            TempData["SuccessMessage"] = "Đã làm trống giỏ hàng.";
             return RedirectToAction(nameof(Index));
         }
     }
