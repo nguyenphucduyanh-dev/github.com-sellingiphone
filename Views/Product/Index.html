@@ -1,162 +1,887 @@
-@model IEnumerable<PhoneStore.Web.Models.Product>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Danh Sách Điện Thoại Chính Hãng - PhoneStore PRO</title>
 
-@{
-    ViewData["Title"] = "Danh sách điện thoại";
-    var categories = ViewBag.Categories as IEnumerable<PhoneStore.Web.Models.Category>
-                     ?? Enumerable.Empty<PhoneStore.Web.Models.Category>();
-}
+    <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-<!-- Banner đầu trang -->
-<div class="hero-banner mb-4">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
-            <span class="badge bg-warning text-dark mb-2">Hàng mới về liên tục</span>
-            <h1 class="fw-bold mb-2">Thế Giới Điện Thoại Chính Hãng</h1>
-            <p class="mb-0 text-light opacity-90">
-                Tìm kiếm nhanh theo dòng máy, lọc theo thương hiệu và khoảng giá mong muốn, kiểm tra tồn kho trực tiếp
-                trước khi đặt hàng.
-            </p>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --brand-dark: #0f172a;
+            --brand-navy: #1e293b;
+            --brand-primary: #2563eb;
+            --brand-primary-hover: #1d4ed8;
+            --brand-danger: #dc2626;
+            --brand-success: #16a34a;
+            --bg-page: #f1f5f9;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Top Announcement */
+        .top-announcement {
+            background: linear-gradient(90deg, #1d4ed8 0%, #0f172a 50%, #1d4ed8 100%);
+            color: #ffffff;
+            font-size: 0.82rem;
+            padding: 0.45rem 0;
+        }
+
+        /* Navbar */
+        .site-navbar {
+            background-color: #0f172a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+
+        .site-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.35rem;
+        }
+
+        .site-brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.25rem;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        .site-navbar .nav-link {
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 0.93rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 9px;
+            transition: all 0.18s ease;
+        }
+
+        .site-navbar .nav-link:hover,
+        .site-navbar .nav-link.active {
+            color: #ffffff;
+            background-color: rgba(37, 99, 235, 0.25);
+        }
+
+        /* Main Area */
+        .site-main {
+            flex: 1 0 auto;
+            padding: 2rem 0 3.5rem;
+        }
+
+        /* Hero Banner */
+        .store-hero-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #2563eb 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 2.25rem 2.25rem;
+            box-shadow: 0 14px 30px rgba(30, 58, 138, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .store-hero-banner::after {
+            content: "";
+            position: absolute;
+            right: -50px;
+            bottom: -50px;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            pointer-events: none;
+        }
+
+        .hero-stat-pill {
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 0.65rem 1rem;
+        }
+
+        /* Filter Surface */
+        .surface-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .brand-chip {
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
+            border-radius: 999px;
+            padding: 0.4rem 0.95rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .brand-chip:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .brand-chip.active {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* Product Cards */
+        .phone-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(15, 23, 42, 0.1);
+            border-color: #93c5fd;
+        }
+
+        .phone-visual-box {
+            height: 215px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            overflow: hidden;
+        }
+
+        .phone-mockup {
+            width: 96px;
+            height: 164px;
+            border-radius: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 8px;
+            color: #ffffff;
+            position: relative;
+            transition: transform 0.25s ease;
+        }
+
+        .phone-card:hover .phone-mockup {
+            transform: scale(1.05);
+        }
+
+        .phone-dynamic-island {
+            width: 34px;
+            height: 7px;
+            border-radius: 999px;
+            background-color: rgba(15, 23, 42, 0.85);
+        }
+
+        .spec-tag {
+            display: inline-block;
+            background-color: #f1f5f9;
+            color: #475569;
+            border: 1px solid #e2e8f0;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 0.2rem 0.55rem;
+            border-radius: 6px;
+        }
+
+        .price-main {
+            color: var(--brand-danger);
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .price-old {
+            color: #94a3b8;
+            font-size: 0.84rem;
+            text-decoration: line-through;
+        }
+
+        /* Footer */
+        .site-footer {
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+            color: #cbd5e1;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background-color: rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dải thông báo trên cùng -->
+    <div class="top-announcement d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-patch-check-fill text-warning me-1"></i>
+                100% Điện thoại chính hãng VN/A &bull; Trả góp 0% &bull; Kiểm tra tồn kho trực tiếp từ SQL Server
+            </span>
+            <span>
+                <i class="bi bi-telephone-fill me-1"></i> Tư vấn mua hàng: <strong>1900 6868</strong>
+            </span>
         </div>
-        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
-            <a asp-controller="Cart" asp-action="Index" class="btn btn-light btn-lg fw-semibold text-dark">
-                Xem giỏ hàng
+    </div>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar py-2">
+        <div class="container">
+            <a class="site-brand navbar-brand py-1" href="Index.html">
+                <span class="site-brand-logo"><i class="bi bi-phone-fill"></i></span>
+                <span>PhoneStore <span class="badge bg-primary fs-6 align-middle ms-1">PRO</span></span>
             </a>
+
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#productNavbar" aria-controls="productNavbar"
+                    aria-expanded="false" aria-label="Mở menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="productNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../Shared/Layout.html"><i class="bi bi-house-door me-1"></i>Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active fw-semibold" href="Index.html"><i class="bi bi-phone me-1"></i>Sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../Cart/Index.html"><i class="bi bi-cart3 me-1"></i>Giỏ hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../Order/Checkout.html"><i class="bi bi-credit-card me-1"></i>Thanh toán</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-warning fw-semibold" href="../AdminOrder/index.html">
+                            <i class="bi bi-shield-lock me-1"></i>Quản trị đơn
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="d-flex align-items-center gap-2">
+                    <a href="../Cart/Index.html" class="btn btn-primary btn-sm fw-bold px-3 py-2">
+                        <i class="bi bi-cart3 me-1"></i> Giỏ hàng
+                        <span class="badge bg-warning text-dark rounded-pill ms-1" id="headerCartBadge">0</span>
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
-</div>
+    </nav>
 
-<!-- Form tìm kiếm & lọc sản phẩm -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-body p-4">
-        <h5 class="card-title fw-bold mb-3">Bộ lọc & Tìm kiếm sản phẩm</h5>
+    <!-- Nội dung chính -->
+    <main class="site-main">
+        <div class="container">
 
-        <form asp-controller="Product" asp-action="Index" method="get" class="row g-3 align-items-end">
-            <div class="col-md-4">
-                <label for="searchString" class="form-label fw-semibold small">Từ khóa (tên máy / mô tả)</label>
-                <input id="searchString" type="text" name="searchString" value="@ViewBag.SearchString"
-                       class="form-control" placeholder="Ví dụ: iPhone 16, Galaxy S25, Xiaomi..." />
-            </div>
+            <!-- Khu vực thông báo thêm vào giỏ hàng -->
+            <div id="productAlertArea"></div>
 
-            <div class="col-md-3">
-                <label for="categoryId" class="form-label fw-semibold small">Thương hiệu</label>
-                <select id="categoryId" name="categoryId" class="form-select">
-                    <option value="">-- Tất cả thương hiệu --</option>
-                    @foreach (var cat in categories)
-                    {
-                        var isSelected = ViewBag.SelectedCategoryId != null && (int)ViewBag.SelectedCategoryId == cat.Id;
-                        <option value="@cat.Id" selected="@isSelected">@cat.Name</option>
-                    }
-                </select>
-            </div>
-
-            <div class="col-md-2">
-                <label for="minPrice" class="form-label fw-semibold small">Giá từ (VNĐ)</label>
-                <input id="minPrice" type="number" name="minPrice" value="@ViewBag.MinPrice"
-                       class="form-control" min="0" step="100000" placeholder="0" />
-            </div>
-
-            <div class="col-md-2">
-                <label for="maxPrice" class="form-label fw-semibold small">Đến giá (VNĐ)</label>
-                <input id="maxPrice" type="number" name="maxPrice" value="@ViewBag.MaxPrice"
-                       class="form-control" min="0" step="100000" placeholder="50000000" />
-            </div>
-
-            <div class="col-md-1 d-grid">
-                <button type="submit" class="btn btn-primary fw-semibold">Lọc</button>
-            </div>
-
-            <div class="col-12 d-flex justify-content-between align-items-center pt-2 border-top">
-                <span class="text-muted small">
-                    Tìm thấy <strong>@(Model?.Count() ?? 0)</strong> sản phẩm phù hợp.
-                </span>
-                <a asp-controller="Product" asp-action="Index" class="btn btn-link btn-sm text-decoration-none p-0">
-                    Xóa bộ lọc / Hiển thị tất cả
-                </a>
-            </div>
-        </form>
-    </div>
-</div>
-
-<!-- Danh sách sản phẩm -->
-@if (Model == null || !Model.Any())
-{
-    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
-        <div class="card-body">
-            <h4 class="fw-bold text-secondary mb-2">Không tìm thấy điện thoại phù hợp</h4>
-            <p class="text-muted mb-4">
-                Hãy thử đổi từ khóa tìm kiếm khác hoặc mở rộng khoảng giá / chọn tất cả thương hiệu.
-            </p>
-            <a asp-controller="Product" asp-action="Index" class="btn btn-primary px-4">Xem toàn bộ sản phẩm</a>
-        </div>
-    </div>
-}
-else
-{
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4">
-        @foreach (var item in Model)
-        {
-            var imgSrc = string.IsNullOrWhiteSpace(item.ImageUrl)
-                ? "https://via.placeholder.com/300x220?text=PhoneStore"
-                : item.ImageUrl;
-
-            <div class="col">
-                <div class="card product-card h-100 d-flex flex-column">
-                    <div class="product-img-wrap position-relative">
-                        <img src="@imgSrc" alt="@item.Name" />
-                        <span class="position-absolute top-0 start-0 m-2 badge bg-dark bg-opacity-75">
-                            @(item.Category?.Name ?? "Chính hãng")
+            <!-- Hero Banner -->
+            <div class="store-hero-banner mb-4">
+                <div class="row align-items-center g-4">
+                    <div class="col-lg-8">
+                        <span class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2">
+                            BỘ SƯU TẬP FLAGSHIP 2026
                         </span>
-                        @if (item.Stock > 0)
-                        {
-                            <span class="position-absolute top-0 end-0 m-2 badge bg-success">
-                                Còn @item.Stock máy
-                            </span>
-                        }
-                        else
-                        {
-                            <span class="position-absolute top-0 end-0 m-2 badge bg-danger">
-                                Hết hàng
-                            </span>
-                        }
+                        <h1 class="fw-bold h2 mb-2">Cửa Hàng Điện Thoại Chính Hãng</h1>
+                        <p class="mb-3 text-light opacity-75">
+                            Tìm kiếm thông minh theo tên máy, lọc theo hãng sản xuất và khoảng giá mong muốn.
+                            Số lượng tồn kho cập nhật theo thời gian thực trước khi bạn thêm vào giỏ hàng.
+                        </p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <div class="hero-stat-pill small">
+                                <i class="bi bi-shield-check text-warning me-1"></i> Bảo hành 12 tháng
+                            </div>
+                            <div class="hero-stat-pill small">
+                                <i class="bi bi-truck text-info me-1"></i> Giao nhanh 2H nội thành
+                            </div>
+                            <div class="hero-stat-pill small">
+                                <i class="bi bi-arrow-repeat text-success me-1"></i> Lỗi 1 đổi 1 trong 15 ngày
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold fs-6 mb-1">@item.Name</h5>
-                        <p class="text-muted small flex-grow-1 mb-3">
-                            @(string.IsNullOrWhiteSpace(item.Description)
-                                ? "Thiết bị di động chính hãng, đầy đủ phụ kiện tiêu chuẩn."
-                                : item.Description)
-                        </p>
-
-                        <div class="price-tag mb-3">@item.Price.ToString("N0") VNĐ</div>
-
-                        <div class="d-grid gap-2">
-                            <a asp-controller="Product" asp-action="Details" asp-route-id="@item.Id"
-                               class="btn btn-outline-secondary btn-sm fw-semibold">
-                                Xem chi tiết
-                            </a>
-
-                            @if (item.Stock > 0)
-                            {
-                                <form asp-controller="Cart" asp-action="AddToCart" method="post" class="d-grid">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="productId" value="@item.Id" />
-                                    <input type="hidden" name="quantity" value="1" />
-                                    <button type="submit" class="btn btn-primary btn-sm fw-semibold">
-                                        Thêm vào giỏ hàng
-                                    </button>
-                                </form>
-                            }
-                            else
-                            {
-                                <button type="button" class="btn btn-secondary btn-sm" disabled>
-                                    Tạm hết hàng
-                                </button>
-                            }
-                        </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <a href="../Cart/Index.html" class="btn btn-light btn-lg fw-bold px-4 shadow-sm">
+                            <i class="bi bi-bag-check me-2 text-primary"></i>Đi tới Giỏ hàng
+                        </a>
                     </div>
                 </div>
             </div>
-        }
+
+            <!-- KHỐI TÌM KIẾM & BỘ LỌC ĐA TIÊU CHÍ -->
+            <div class="surface-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h5 class="fw-bold fs-6 mb-0">
+                        <i class="bi bi-funnel-fill text-primary me-2"></i>Tìm kiếm & Lọc sản phẩm
+                    </h5>
+
+                    <!-- Chọn nhanh hãng sản xuất -->
+                    <div class="d-flex flex-wrap gap-2" id="quickBrandChips">
+                        <button type="button" class="brand-chip active" data-brand="ALL" onclick="selectBrandChip('ALL', this)">Tất cả hãng</button>
+                        <button type="button" class="brand-chip" data-brand="Apple" onclick="selectBrandChip('Apple', this)">Apple</button>
+                        <button type="button" class="brand-chip" data-brand="Samsung" onclick="selectBrandChip('Samsung', this)">Samsung</button>
+                        <button type="button" class="brand-chip" data-brand="Xiaomi" onclick="selectBrandChip('Xiaomi', this)">Xiaomi</button>
+                        <button type="button" class="brand-chip" data-brand="OPPO" onclick="selectBrandChip('OPPO', this)">OPPO</button>
+                    </div>
+                </div>
+
+                <form id="filterProductsForm" class="row g-3 align-items-end" onsubmit="applyProductFilters(event)">
+                    <div class="col-md-4">
+                        <label for="searchStringInput" class="form-label small fw-bold">Từ khóa (tên máy / chip / cấu hình)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                            <input type="text" id="searchStringInput" class="form-control"
+                                   placeholder="Ví dụ: iPhone 16, Galaxy S25, Xiaomi..."
+                                   oninput="renderProductsGrid()" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="brandSelectInput" class="form-label small fw-bold">Hãng sản xuất</label>
+                        <select id="brandSelectInput" class="form-select" onchange="syncBrandSelect()">
+                            <option value="ALL">-- Tất cả hãng --</option>
+                            <option value="Apple">Apple</option>
+                            <option value="Samsung">Samsung</option>
+                            <option value="Xiaomi">Xiaomi</option>
+                            <option value="OPPO">OPPO</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="minPriceInput" class="form-label small fw-bold">Giá từ (VNĐ)</label>
+                        <input type="number" id="minPriceInput" class="form-control" min="0" step="500000"
+                               placeholder="0" oninput="renderProductsGrid()" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="maxPriceInput" class="form-label small fw-bold">Đến giá (VNĐ)</label>
+                        <input type="number" id="maxPriceInput" class="form-control" min="0" step="500000"
+                               placeholder="50000000" oninput="renderProductsGrid()" />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label for="sortOrderSelect" class="form-label small fw-bold">Sắp xếp theo</label>
+                        <select id="sortOrderSelect" class="form-select" onchange="renderProductsGrid()">
+                            <option value="featured">Nổi bật nhất</option>
+                            <option value="priceAsc">Giá: Thấp đến Cao</option>
+                            <option value="priceDesc">Giá: Cao đến Thấp</option>
+                            <option value="stockDesc">Tồn kho nhiều nhất</option>
+                        </select>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 pt-3 border-top small">
+                    <span class="text-muted" id="productCountSummary">
+                        Hiển thị <strong>0</strong> sản phẩm phù hợp
+                    </span>
+                    <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" onclick="resetProductFilters()">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Xóa toàn bộ bộ lọc
+                    </button>
+                </div>
+            </div>
+
+            <!-- LƯỚI DANH SÁCH SẢN PHẨM -->
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4" id="productsGridContainer">
+                <!-- Render bằng JS -->
+            </div>
+
+            <!-- Khung thông báo khi không tìm thấy sản phẩm -->
+            <div id="noProductsFoundBox" class="surface-card text-center py-5 px-3 d-none">
+                <i class="bi bi-search fs-1 text-secondary mb-3 d-block"></i>
+                <h4 class="fw-bold text-secondary mb-2">Không tìm thấy điện thoại phù hợp</h4>
+                <p class="text-muted small mb-4">
+                    Vui lòng thử từ khóa khác, chọn tất cả hãng sản xuất hoặc mở rộng khoảng giá lọc.
+                </p>
+                <button type="button" class="btn btn-primary px-4 fw-semibold" onclick="resetProductFilters()">
+                    Hiển thị tất cả sản phẩm
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL XEM CHI TIẾT SẢN PHẨM -->
+    <div class="modal fade" id="productDetailModal" tabindex="-1" aria-labelledby="productDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold" id="productDetailModalLabel">
+                        <i class="bi bi-phone me-2 text-info"></i>Thông Số Chi Tiết Thiết Bị
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <div class="modal-body p-4" id="productDetailModalBody">
+                    <!-- Render bằng JS -->
+                </div>
+            </div>
+        </div>
     </div>
-}
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-bottom py-3">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center small text-secondary gap-2">
+                <span>&copy; 2026 PhoneStore PRO - Hệ thống Quản lý & Bán Điện Thoại.</span>
+                <span>ASP.NET Core MVC &bull; EF Core &bull; Bootstrap 5</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const CART_STORAGE_KEY = "phonestore_cart_items_v1";
+
+        const productsCatalog = [
+            {
+                id: 1,
+                name: "iPhone 16 Pro Max 256GB",
+                brand: "Apple",
+                price: 34990000,
+                oldPrice: 36990000,
+                stock: 15,
+                chip: "Apple A18 Pro",
+                screen: "6.9\" OLED 120Hz",
+                battery: "4685 mAh",
+                gradient: "linear-gradient(135deg, #1e293b 0%, #78350f 100%)",
+                phoneColor: "linear-gradient(180deg, #b45309 0%, #451a03 100%)",
+                description: "Khung viền Titan siêu bền, nút Điều khiển Camera mới, chip A18 Pro mạnh mẽ cho tác vụ đồ họa và quay video 4K120."
+            },
+            {
+                id: 2,
+                name: "Samsung Galaxy S25 Ultra 512GB",
+                brand: "Samsung",
+                price: 31990000,
+                oldPrice: 33990000,
+                stock: 12,
+                chip: "Snapdragon 8 Elite",
+                screen: "6.9\" Dynamic AMOLED 2X",
+                battery: "5000 mAh",
+                gradient: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%)",
+                phoneColor: "linear-gradient(180deg, #1e3a8a 0%, #0f172a 100%)",
+                description: "Tích hợp bút S-Pen, hệ thống camera 200MP zoom quang học sắc nét cùng bộ tính năng Galaxy AI thế hệ mới."
+            },
+            {
+                id: 3,
+                name: "Xiaomi 14T Pro 512GB",
+                brand: "Xiaomi",
+                price: 16990000,
+                oldPrice: 18490000,
+                stock: 20,
+                chip: "Dimensity 9300+",
+                screen: "6.67\" AMOLED 144Hz",
+                battery: "5000 mAh (120W)",
+                gradient: "linear-gradient(135deg, #111827 0%, #374151 100%)",
+                phoneColor: "linear-gradient(180deg, #4b5563 0%, #111827 100%)",
+                description: "Ống kính quang học Leica Summilux chụp đêm ấn tượng, sạc siêu nhanh HyperCharge 120W đầy pin trong 19 phút."
+            },
+            {
+                id: 4,
+                name: "iPhone 16 Pro 128GB",
+                brand: "Apple",
+                price: 28990000,
+                oldPrice: 29990000,
+                stock: 9,
+                chip: "Apple A18 Pro",
+                screen: "6.3\" Super Retina XDR",
+                battery: "3582 mAh",
+                gradient: "linear-gradient(135deg, #1e293b 0%, #475569 100%)",
+                phoneColor: "linear-gradient(180deg, #94a3b8 0%, #334155 100%)",
+                description: "Kích thước gọn gàng 6.3 inch viền siêu mỏng, hiệu năng tương đương bản Pro Max với đầy đủ tính năng Apple Intelligence."
+            },
+            {
+                id: 5,
+                name: "Samsung Galaxy Z Flip6 256GB",
+                brand: "Samsung",
+                price: 24990000,
+                oldPrice: 28990000,
+                stock: 6,
+                chip: "Snapdragon 8 Gen 3",
+                screen: "6.7\" Foldable AMOLED",
+                battery: "4000 mAh",
+                gradient: "linear-gradient(135deg, #065f46 0%, #0d9488 100%)",
+                phoneColor: "linear-gradient(180deg, #10b981 0%, #064e3b 100%)",
+                description: "Thiết kế gập vỏ sò thời thượng, màn hình phụ FlexWindow đa năng và camera 50MP tích hợp công nghệ FlexCam."
+            },
+            {
+                id: 6,
+                name: "OPPO Find X8 512GB",
+                brand: "OPPO",
+                price: 22990000,
+                oldPrice: 24990000,
+                stock: 11,
+                chip: "Dimensity 9400",
+                screen: "6.59\" AMOLED 120Hz",
+                battery: "5630 mAh (80W)",
+                gradient: "linear-gradient(135deg, #312e81 0%, #4f46e5 100%)",
+                phoneColor: "linear-gradient(180deg, #6366f1 0%, #1e1b4b 100%)",
+                description: "Hệ thống camera chân dung Hasselblad chuyên nghiệp, viên pin Silicon-Carbon dung lượng lớn 5630 mAh siêu mỏng nhẹ."
+            },
+            {
+                id: 7,
+                name: "Xiaomi Redmi Note 14 Pro+ 5G",
+                brand: "Xiaomi",
+                price: 10490000,
+                oldPrice: 11490000,
+                stock: 25,
+                chip: "Snapdragon 7s Gen 3",
+                screen: "6.67\" 1.5K Curved AMOLED",
+                battery: "5110 mAh (120W)",
+                gradient: "linear-gradient(135deg, #1e3a8a 0%, #0284c7 100%)",
+                phoneColor: "linear-gradient(180deg, #38bdf8 0%, #0369a1 100%)",
+                description: "Màn hình cong 1.5K sắc nét, chuẩn kháng nước bụi IP68 vượt trội trong phân khúc tầm trung và camera chính 200MP."
+            },
+            {
+                id: 8,
+                name: "iPhone 15 128GB Chính Hãng",
+                brand: "Apple",
+                price: 19490000,
+                oldPrice: 21990000,
+                stock: 0,
+                chip: "Apple A16 Bionic",
+                screen: "6.1\" Super Retina XDR",
+                battery: "3349 mAh",
+                gradient: "linear-gradient(135deg, #831843 0%, #db2777 100%)",
+                phoneColor: "linear-gradient(180deg, #f472b6 0%, #9d174d 100%)",
+                description: "Thiết kế mặt lưng kính pha màu tinh tế, Dynamic Island tiện lợi, cổng sạc USB-C và camera chính 48MP sắc nét."
+            }
+        ];
+
+        let selectedBrand = "ALL";
+        let detailModalInstance = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            detailModalInstance = new bootstrap.Modal(document.getElementById("productDetailModal"));
+            updateHeaderCartCount();
+            renderProductsGrid();
+        });
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString("vi-VN") + " VNĐ";
+        }
+
+        function getCartFromStorage() {
+            try {
+                const raw = localStorage.getItem(CART_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveCartToStorage(cart) {
+            try {
+                localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+            } catch (e) {
+                // Bỏ qua nếu môi trường chặn localStorage
+            }
+            updateHeaderCartCount();
+        }
+
+        function updateHeaderCartCount() {
+            const cart = getCartFromStorage();
+            const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
+            document.getElementById("headerCartBadge").textContent = totalQty;
+        }
+
+        function selectBrandChip(brand, btnEl) {
+            selectedBrand = brand;
+            document.getElementById("brandSelectInput").value = brand;
+            document.querySelectorAll(".brand-chip").forEach(chip => chip.classList.remove("active"));
+            btnEl.classList.add("active");
+            renderProductsGrid();
+        }
+
+        function syncBrandSelect() {
+            selectedBrand = document.getElementById("brandSelectInput").value;
+            document.querySelectorAll(".brand-chip").forEach(chip => {
+                chip.classList.toggle("active", chip.getAttribute("data-brand") === selectedBrand);
+            });
+            renderProductsGrid();
+        }
+
+        function applyProductFilters(event) {
+            event.preventDefault();
+            renderProductsGrid();
+        }
+
+        function resetProductFilters() {
+            document.getElementById("searchStringInput").value = "";
+            document.getElementById("brandSelectInput").value = "ALL";
+            document.getElementById("minPriceInput").value = "";
+            document.getElementById("maxPriceInput").value = "";
+            document.getElementById("sortOrderSelect").value = "featured";
+
+            const allChip = document.querySelector('.brand-chip[data-brand="ALL"]');
+            selectBrandChip("ALL", allChip);
+        }
+
+        function renderProductsGrid() {
+            const keyword = document.getElementById("searchStringInput").value.trim().toLowerCase();
+            const minPrice = parseFloat(document.getElementById("minPriceInput").value);
+            const maxPrice = parseFloat(document.getElementById("maxPriceInput").value);
+            const sortBy = document.getElementById("sortOrderSelect").value;
+
+            let filtered = productsCatalog.filter(p => {
+                const matchKeyword = !keyword ||
+                    p.name.toLowerCase().includes(keyword) ||
+                    p.chip.toLowerCase().includes(keyword) ||
+                    p.description.toLowerCase().includes(keyword);
+
+                const matchBrand = selectedBrand === "ALL" || p.brand === selectedBrand;
+                const matchMin = isNaN(minPrice) || p.price >= minPrice;
+                const matchMax = isNaN(maxPrice) || p.price <= maxPrice;
+
+                return matchKeyword && matchBrand && matchMin && matchMax;
+            });
+
+            if (sortBy === "priceAsc") {
+                filtered = [...filtered].sort((a, b) => a.price - b.price);
+            } else if (sortBy === "priceDesc") {
+                filtered = [...filtered].sort((a, b) => b.price - a.price);
+            } else if (sortBy === "stockDesc") {
+                filtered = [...filtered].sort((a, b) => b.stock - a.stock);
+            }
+
+            document.getElementById("productCountSummary").innerHTML =
+                `Hiển thị <strong>${filtered.length}</strong> / ${productsCatalog.length} sản phẩm phù hợp`;
+
+            const grid = document.getElementById("productsGridContainer");
+            const emptyBox = document.getElementById("noProductsFoundBox");
+
+            if (filtered.length === 0) {
+                grid.innerHTML = "";
+                emptyBox.classList.remove("d-none");
+                return;
+            }
+
+            emptyBox.classList.add("d-none");
+
+            grid.innerHTML = filtered.map(product => {
+                const stockBadge = product.stock > 0
+                    ? `<span class="badge bg-success position-absolute top-0 end-0 m-3 shadow-sm">Còn ${product.stock} máy</span>`
+                    : `<span class="badge bg-danger position-absolute top-0 end-0 m-3 shadow-sm">Hết hàng</span>`;
+
+                const actionButton = product.stock > 0
+                    ? `<button type="button" class="btn btn-primary btn-sm fw-bold py-2" onclick="addProductToCart(${product.id})">
+                           <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ hàng
+                       </button>`
+                    : `<button type="button" class="btn btn-secondary btn-sm py-2" disabled>
+                           <i class="bi bi-slash-circle me-1"></i> Tạm hết hàng
+                       </button>`;
+
+                return `
+                    <div class="col">
+                        <div class="phone-card">
+                            <div class="phone-visual-box" style="background: ${product.gradient};">
+                                <span class="badge bg-dark bg-opacity-75 position-absolute top-0 start-0 m-3">
+                                    ${product.brand}
+                                </span>
+                                ${stockBadge}
+
+                                <div class="phone-mockup" style="background: ${product.phoneColor};">
+                                    <div class="phone-dynamic-island"></div>
+                                    <i class="bi bi-phone fs-3 opacity-75"></i>
+                                    <span style="font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em;">
+                                        ${product.brand.toUpperCase()}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="p-3 p-md-4 d-flex flex-column flex-grow-1">
+                                <h5 class="fw-bold fs-6 mb-2 text-dark">${product.name}</h5>
+
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    <span class="spec-tag">${product.chip}</span>
+                                    <span class="spec-tag">${product.screen}</span>
+                                </div>
+
+                                <p class="text-muted small flex-grow-1 mb-3">${product.description}</p>
+
+                                <div class="mb-3">
+                                    <div class="price-main">${formatCurrency(product.price)}</div>
+                                    <div class="price-old">${formatCurrency(product.oldPrice)}</div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    ${actionButton}
+                                    <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold"
+                                            onclick="openProductDetail(${product.id})">
+                                        <i class="bi bi-eye me-1"></i> Xem chi tiết
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function addProductToCart(productId) {
+            const product = productsCatalog.find(p => p.id === productId);
+            if (!product || product.stock <= 0) return;
+
+            const cart = getCartFromStorage();
+            const existing = cart.find(item => item.productId === productId);
+
+            if (existing) {
+                if (existing.quantity + 1 > product.stock) {
+                    showProductAlert(
+                        `Sản phẩm <strong>${product.name}</strong> chỉ còn tối đa <strong>${product.stock}</strong> máy trong kho!`,
+                        "warning"
+                    );
+                    return;
+                }
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    productId: product.id,
+                    productName: product.name,
+                    brand: product.brand,
+                    price: product.price,
+                    stock: product.stock,
+                    quantity: 1
+                });
+            }
+
+            saveCartToStorage(cart);
+            showProductAlert(
+                `Đã thêm <strong>${product.name}</strong> vào giỏ hàng! <a href="../Cart/Index.html" class="alert-link ms-2">Xem giỏ hàng ngay &rarr;</a>`,
+                "success"
+            );
+        }
+
+        function openProductDetail(productId) {
+            const product = productsCatalog.find(p => p.id === productId);
+            if (!product) return;
+
+            const modalBody = document.getElementById("productDetailModalBody");
+            modalBody.innerHTML = `
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-5">
+                        <div class="rounded-4 d-flex align-items-center justify-content-center p-4"
+                             style="background: ${product.gradient}; height: 260px;">
+                            <div class="phone-mockup" style="background: ${product.phoneColor}; width: 110px; height: 190px;">
+                                <div class="phone-dynamic-island"></div>
+                                <i class="bi bi-phone fs-2"></i>
+                                <span class="small fw-bold">${product.brand}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-2">
+                            Hãng: ${product.brand}
+                        </span>
+                        <h4 class="fw-bold mb-2">${product.name}</h4>
+                        <div class="d-flex align-items-baseline gap-2 mb-3">
+                            <span class="fs-4 fw-bold text-danger">${formatCurrency(product.price)}</span>
+                            <span class="price-old">${formatCurrency(product.oldPrice)}</span>
+                        </div>
+                        <p class="text-muted small mb-3">${product.description}</p>
+
+                        <ul class="list-group list-group-flush small mb-4 border rounded-3">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">Vi xử lý:</span>
+                                <span class="fw-semibold">${product.chip}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">Màn hình:</span>
+                                <span class="fw-semibold">${product.screen}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">Dung lượng pin:</span>
+                                <span class="fw-semibold">${product.battery}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">Tình trạng kho:</span>
+                                <span class="fw-bold ${product.stock > 0 ? "text-success" : "text-danger"}">
+                                    ${product.stock > 0 ? `Còn ${product.stock} máy sẵn sàng giao` : "Tạm hết hàng"}
+                                </span>
+                            </li>
+                        </ul>
+
+                        <div class="d-flex gap-2">
+                            ${product.stock > 0
+                                ? `<button type="button" class="btn btn-primary fw-bold flex-grow-1"
+                                           onclick="addProductToCart(${product.id}); detailModalInstance.hide();">
+                                       <i class="bi bi-cart-plus me-1"></i> Thêm vào giỏ hàng
+                                   </button>`
+                                : `<button type="button" class="btn btn-secondary flex-grow-1" disabled>Tạm hết hàng</button>`
+                            }
+                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            detailModalInstance.show();
+        }
+
+        function showProductAlert(htmlMessage, type = "success") {
+            const area = document.getElementById("productAlertArea");
+            area.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+                    <i class="bi bi-cart-check-fill me-2"></i>${htmlMessage}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
