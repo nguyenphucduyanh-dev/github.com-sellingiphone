@@ -5,81 +5,121 @@ using PhoneStore.Web.Models;
 
 namespace PhoneStore.Web.Controllers
 {
-    // Bắt buộc phải có quyền Admin mới được vào khu vực này
     [Authorize(Roles = "Admin")]
     public class AdminOrderController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<AdminOrderController> _logger;
 
-        public AdminOrderController(ApplicationDbContext context)
+        public AdminOrderController(ApplicationDbContext context, ILogger<AdminOrderController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
-        // GET: /AdminOrder/Index (Danh sách tất cả đơn hàng, có lọc theo trạng thái)
+        // GET: /AdminOrder/Index
         public async Task<IActionResult> Index(int? status)
         {
-            var ordersQuery = _context.Orders
+            var query = _context.Orders
                 .Include(o => o.User)
-                .OrderByDescending(o => o.OrderDate) // Đơn mới nhất đưa lên đầu
+                .Include(o => o.OrderDetails)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (status.HasValue)
             {
-                ordersQuery = ordersQuery.Where(o => o.Status == status.Value);
+                query = query.Where(o => o.Status == status.Value);
                 ViewBag.SelectedStatus = status.Value;
             }
 
-            return View(await ordersQuery.ToListAsync());
+            var orders = await query
+                .OrderByDescending(o => o.OrderDate)
+                .ToListAsync();
+
+            return View(orders);
         }
 
-        // GET: /AdminOrder/Details/5 (Xem chi tiết các máy điện thoại trong 1 đơn hàng)
+        // GET: /AdminOrder/Details/5
         public async Task<IActionResult> Details(int id)
         {
             var order = await _context.Orders
+                .Include(o => o.User)
                 .Include(o => o.OrderDetails)
-                    .ThenInclude(od => od.Product) // Join lấy tên và ảnh điện thoại
+                    .ThenInclude(od => od.Product)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
-            if (order == null) return NotFound();
+            if (order == null)
+            {
+                return NotFound();
+            }
 
             return View(order);
         }
 
-        // POST: /AdminOrder/UpdateStatus (Cập nhật trạng thái đơn hàng)
+        // POST: /AdminOrder/UpdateStatus
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateStatus(int orderId, int newStatus)
         {
-            var order = await _context.Orders
-                .Include(o => o.OrderDetails)
-                .FirstOrDefaultAsync(o => o.Id == orderId);
-
-            if (order == null) return NotFound();
-
-            // Quy ước trạng thái:
-            // 0: Chờ xử lý | 1: Đang giao hàng | 2: Hoàn thành | -1: Đã hủy
-
-            // Nghiệp vụ quan trọng: Nếu Admin HỦY đơn (-1) từ trạng thái chưa hủy, phải HOÀN LẠI TỒN KHO
-            if (newStatus == -1 && order.Status != -1)
+            var validStatuses = new HashSet<int> { 0, 1, 2, -1 };
+            if (!validStatuses.Contains(newStatus))
             {
-                foreach (var item in order.OrderDetails)
-                {
-                    var product = await _context.Products.FindAsync(item.ProductId);
-                    if (product != null)
-                    {
-                        product.Stock += item.Quantity; // Cộng trả lại kho
-                        _context.Products.Update(product);
-                    }
-                }
+                TempData["ErrorMessage"] = "Trạng thái đơn hàng không hợp lệ.";
+                return RedirectToAction(nameof(Details), new { id = orderId });
             }
 
-            order.Status = newStatus;
-            _context.Orders.Update(order);
-            await _context.SaveChangesAsync();
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var order = await _context.Orders
+                    .Include(o => o.OrderDetails)
+                    .FirstOrDefaultAsync(o => o.Id == orderId);
 
-            TempData["SuccessMessage"] = $"Đã cập nhật trạng thái đơn hàng #{orderId} thành công!";
-            return RedirectToAction(nameof(Details), new { id = orderId });
+                if (order == null)
+                {
+                    return NotFound();
+                }
+
+                if (order.Status == 2 || order.Status == -1)
+                {
+                    TempData["ErrorMessage"] = "Đơn hàng đã ở trạng thái kết thúc, không thể thay đổi.";
+                    return RedirectToAction(nameof(Details), new { id = orderId });
+                }
+
+                // Nếu chuyển sang Đã hủy (-1) từ trạng thái chưa hủy, tự động hoàn trả tồn kho
+                if (newStatus == -1 && order.Status != -1)
+                {
+                    foreach (var detail in order.OrderDetails)
+                    {
+                        var product = await _context.Products.FindAsync(detail.ProductId);
+                        if (product != null)
+                        {
+                            product.Stock += detail.Quantity;
+                            _context.Products.Update(product);
+                        }
+                    }
+                }
+
+                order.Status = newStatus;
+                _context.Orders.Update(order);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                _logger.LogInformation(
+                    "Admin {Admin} cập nhật trạng thái đơn #{OrderId} thành {Status}",
+                    User.Identity?.Name, orderId, newStatus);
+
+                TempData["SuccessMessage"] = $"Đã cập nhật trạng thái đơn hàng #{orderId} thành công.";
+                return RedirectToAction(nameof(Details), new { id = orderId });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Lỗi khi cập nhật trạng thái đơn hàng #{OrderId}", orderId);
+                TempData["ErrorMessage"] = "Có lỗi xảy ra khi cập nhật trạng thái đơn hàng.";
+                return RedirectToAction(nameof(Details), new { id = orderId });
+            }
         }
     }
 }
