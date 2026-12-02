@@ -1,54 +1,401 @@
-@{
-    ViewData["Title"] = "Đăng nhập hệ thống";
-    var returnUrl = ViewBag.ReturnUrl as string;
-}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng Nhập Hệ Thống - PhoneStore PRO</title>
 
-<div class="row justify-content-center py-4">
-    <div class="col-md-6 col-lg-5">
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-body p-4 p-md-5">
-                <h2 class="fw-bold text-center mb-1">Đăng Nhập</h2>
-                <p class="text-muted text-center small mb-4">
-                    Đăng nhập bằng tài khoản Khách hàng để đặt mua hoặc tài khoản Admin để quản lý đơn hàng.
-                </p>
+    <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-                @if (ViewBag.Error != null)
-                {
-                    <div class="alert alert-danger small" role="alert">
-                        @ViewBag.Error
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <style>
+        :root {
+            --brand-dark: #0f172a;
+            --brand-primary: #2563eb;
+            --brand-primary-hover: #1d4ed8;
+            --bg-page: #f1f5f9;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .site-navbar {
+            background-color: #0f172a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
+        }
+
+        .site-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.35rem;
+        }
+
+        .site-brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.25rem;
+        }
+
+        .site-main {
+            flex: 1 0 auto;
+            padding: 2.25rem 0 3.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .login-shell {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
+        }
+
+        .login-side-panel {
+            background: linear-gradient(155deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            color: #ffffff;
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-side-panel::after {
+            content: "";
+            position: absolute;
+            right: -50px;
+            bottom: -50px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            pointer-events: none;
+        }
+
+        .quick-account-btn {
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 0.7rem 0.9rem;
+            text-align: left;
+            transition: all 0.16s ease;
+            cursor: pointer;
+        }
+
+        .quick-account-btn:hover {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        .site-footer {
+            flex-shrink: 0;
+            background: #0f172a;
+            color: #94a3b8;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar py-2">
+        <div class="container">
+            <a class="site-brand navbar-brand py-1" href="../Shared/Layout.html">
+                <span class="site-brand-logo"><i class="bi bi-phone-fill"></i></span>
+                <span>PhoneStore <span class="badge bg-primary fs-6 align-middle ms-1">PRO</span></span>
+            </a>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <a href="../Product/Index.html" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-phone me-1"></i> Sản phẩm
+                </a>
+                <a href="AccessDenied.html" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-shield-exclamation me-1"></i> Test 403
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <main class="site-main">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-xl-9 col-lg-10">
+
+                    <div id="loginAlertArea"></div>
+
+                    <div class="login-shell">
+                        <div class="row g-0">
+                            <!-- Cột trái: Giới thiệu & thông tin phiên -->
+                            <div class="col-lg-5 login-side-panel">
+                                <div>
+                                    <span class="badge bg-warning text-dark fw-bold px-3 py-1 mb-3">
+                                        XÁC THỰC & PHÂN QUYỀN
+                                    </span>
+                                    <h2 class="fw-bold h3 mb-2">Chào mừng trở lại PhoneStore PRO</h2>
+                                    <p class="text-white opacity-75 small mb-4">
+                                        Đăng nhập để mua sắm thiết bị, theo dõi đơn hàng hoặc quản lý tồn kho và duyệt đơn dành cho quản trị viên.
+                                    </p>
+
+                                    <ul class="list-unstyled small d-flex flex-column gap-2 text-white opacity-90 mb-0">
+                                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Phân quyền rõ ràng giữa <strong>Admin</strong> và <strong>Customer</strong></li>
+                                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Tự động chuyển hướng về trang đích sau đăng nhập</li>
+                                        <li><i class="bi bi-check-circle-fill text-warning me-2"></i>Chặn truy cập trái phép với trang báo lỗi 403</li>
+                                    </ul>
+                                </div>
+
+                                <div class="mt-4 pt-3 border-top border-white border-opacity-25 small">
+                                    <div class="text-white-50 mb-1">Phiên hiện tại trong trình duyệt:</div>
+                                    <div class="fw-bold text-warning" id="currentSavedSessionText">Chưa có phiên đăng nhập</div>
+                                </div>
+                            </div>
+
+                            <!-- Cột phải: Form đăng nhập -->
+                            <div class="col-lg-7 p-4 p-md-5">
+                                <h1 class="fw-bold h4 mb-1">Đăng Nhập Tài Khoản</h1>
+                                <p class="text-muted small mb-4">Nhập email và mật khẩu để truy cập hệ thống.</p>
+
+                                <!-- Điền nhanh tài khoản mẫu -->
+                                <div class="mb-4">
+                                    <div class="small fw-bold text-muted mb-2">Điền nhanh tài khoản mẫu để kiểm thử:</div>
+                                    <div class="row g-2">
+                                        <div class="col-sm-6">
+                                            <button type="button" class="quick-account-btn w-100"
+                                                    onclick="fillPresetAccount('admin@phonestore.local', 'Admin@123', 'Admin', 'Quản Trị Viên')">
+                                                <div class="fw-bold small text-dark">
+                                                    <i class="bi bi-shield-lock-fill text-warning me-1"></i>Tài khoản Admin
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">admin@phonestore.local</div>
+                                            </button>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <button type="button" class="quick-account-btn w-100"
+                                                    onclick="fillPresetAccount('customer@phonestore.local', 'Customer@123', 'Customer', 'Nguyễn Minh Khang')">
+                                                <div class="fw-bold small text-dark">
+                                                    <i class="bi bi-person-fill text-primary me-1"></i>Tài khoản Customer
+                                                </div>
+                                                <div class="text-muted" style="font-size: 0.75rem;">customer@phonestore.local</div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <form id="loginForm" novalidate onsubmit="handleLoginSubmit(event)">
+                                    <div class="mb-3">
+                                        <label for="loginEmail" class="form-label small fw-bold">
+                                            Email <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="bi bi-envelope text-muted"></i></span>
+                                            <input type="email" id="loginEmail" class="form-control form-control-lg"
+                                                   value="admin@phonestore.local" placeholder="name@example.com" required />
+                                            <div class="invalid-feedback">Vui lòng nhập địa chỉ email hợp lệ.</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="loginPassword" class="form-label small fw-bold">
+                                            Mật khẩu <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group">
+                                            <span class="input-group-text bg-light"><i class="bi bi-lock text-muted"></i></span>
+                                            <input type="password" id="loginPassword" class="form-control form-control-lg"
+                                                   value="Admin@123" placeholder="Nhập mật khẩu..." required />
+                                            <button type="button" class="btn btn-outline-secondary"
+                                                    title="Hiện hoặc ẩn mật khẩu" onclick="togglePasswordVisibility()">
+                                                <i class="bi bi-eye" id="togglePasswordIcon"></i>
+                                            </button>
+                                            <div class="invalid-feedback">Vui lòng nhập mật khẩu.</div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex justify-content-between align-items-center mb-4 small">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="rememberMeCheck" checked />
+                                            <label class="form-check-label text-muted" for="rememberMeCheck">
+                                                Ghi nhớ đăng nhập
+                                            </label>
+                                        </div>
+                                        <a href="../Shared/Layout.html" class="text-decoration-none fw-semibold">
+                                            Quay về trang chủ
+                                        </a>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary btn-lg fw-bold py-3 shadow-sm">
+                                            <i class="bi bi-box-arrow-in-right me-2"></i>ĐĂNG NHẬP HỆ THỐNG
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
                     </div>
-                }
 
-                <form asp-controller="Account" asp-action="Login" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="returnUrl" value="@returnUrl" />
-
-                    <div class="mb-3">
-                        <label for="email" class="form-label fw-semibold">Địa chỉ Email</label>
-                        <input id="email" type="email" name="email" class="form-control form-control-lg"
-                               placeholder="name@example.com" required />
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="password" class="form-label fw-semibold">Mật khẩu</label>
-                        <input id="password" type="password" name="password" class="form-control form-control-lg"
-                               placeholder="Nhập mật khẩu" required />
-                    </div>
-
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg fw-bold">
-                            Đăng nhập
-                        </button>
-                    </div>
-                </form>
-
-                <hr class="my-4" />
-                <div class="text-center">
-                    <a asp-controller="Product" asp-action="Index" class="text-decoration-none small">
-                        &larr; Quay lại trang danh sách sản phẩm
-                    </a>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer py-3">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center small gap-2">
+            <span>&copy; 2026 PhoneStore PRO - Hệ thống Quản lý & Bán Điện Thoại.</span>
+            <span>ASP.NET Core MVC &bull; Authentication &bull; Bootstrap 5</span>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let presetRole = "Admin";
+        let presetName = "Quản Trị Viên";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCurrentSessionInfo();
+        });
+
+        function fillPresetAccount(email, password, role, fullName) {
+            document.getElementById("loginEmail").value = email;
+            document.getElementById("loginPassword").value = password;
+            presetRole = role;
+            presetName = fullName;
+            document.getElementById("loginEmail").classList.remove("is-invalid");
+            document.getElementById("loginPassword").classList.remove("is-invalid");
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById("loginPassword");
+            const icon = document.getElementById("togglePasswordIcon");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.className = "bi bi-eye-slash";
+            } else {
+                input.type = "password";
+                icon.className = "bi bi-eye";
+            }
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+
+            const emailInput = document.getElementById("loginEmail");
+            const passwordInput = document.getElementById("loginPassword");
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            let isValid = true;
+            if (!email || !email.includes("@")) {
+                emailInput.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                emailInput.classList.remove("is-invalid");
+            }
+
+            if (!password) {
+                passwordInput.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                passwordInput.classList.remove("is-invalid");
+            }
+
+            if (!isValid) {
+                showLoginAlert("Vui lòng nhập đầy đủ Email và Mật khẩu hợp lệ.", "danger");
+                return;
+            }
+
+            const role = email.toLowerCase().includes("admin") ? "Admin" : (presetRole === "Admin" && email === "admin@phonestore.local" ? "Admin" : "Customer");
+            const fullName = role === "Admin"
+                ? (presetName === "Quản Trị Viên" ? "Quản Trị Viên" : presetName)
+                : (email === "customer@phonestore.local" ? "Nguyễn Minh Khang" : email.split("@")[0]);
+
+            const sessionData = {
+                email: email,
+                role: role,
+                fullName: fullName,
+                loginAt: new Date().toLocaleString("vi-VN")
+            };
+
+            try {
+                localStorage.setItem("phonestore_demo_session", JSON.stringify(sessionData));
+            } catch (e) {
+                // Bỏ qua nếu môi trường chặn localStorage
+            }
+
+            renderCurrentSessionInfo();
+
+            const destinationLink = role === "Admin"
+                ? `<a href="../AdminOrder/index.html" class="alert-link ms-2">Vào trang Quản trị đơn hàng &rarr;</a>`
+                : `<a href="../Product/Index.html" class="alert-link ms-2">Vào trang Sản phẩm &rarr;</a>`;
+
+            showLoginAlert(
+                `Đăng nhập thành công với tài khoản <strong>${fullName}</strong> (Role: <strong>${role}</strong>). ${destinationLink}`,
+                "success"
+            );
+        }
+
+        function renderCurrentSessionInfo() {
+            const label = document.getElementById("currentSavedSessionText");
+            try {
+                const raw = localStorage.getItem("phonestore_demo_session");
+                if (raw) {
+                    const s = JSON.parse(raw);
+                    if (s && s.email) {
+                        label.textContent = `${s.fullName} • ${s.role}`;
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Giữ nguyên nhãn mặc định
+            }
+            label.textContent = "Chưa có phiên đăng nhập";
+        }
+
+        function showLoginAlert(htmlMessage, type = "info") {
+            const area = document.getElementById("loginAlertArea");
+            area.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i>${htmlMessage}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
