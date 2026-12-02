@@ -1,66 +1,118 @@
 @{
-    ViewData["Title"] = "Thanh toán đơn hàng";
-    var cartItems = ViewBag.CartItems as List<PhoneStore.Web.Models.CartItem>;
+    ViewData["Title"] = "Xác nhận đặt hàng";
+    var cartItems = ViewBag.CartItems as List<PhoneStore.Web.Models.CartItem> ?? new List<PhoneStore.Web.Models.CartItem>();
+    decimal totalAmount = ViewBag.TotalAmount != null ? Convert.ToDecimal(ViewBag.TotalAmount) : 0m;
 }
 
-<div class="container mt-4">
-    <h2>Xác Nhận Đặt Hàng</h2>
+<div class="mb-4">
+    <h2 class="fw-bold mb-1">Thanh Toán & Đặt Hàng</h2>
+    <p class="text-muted mb-0">
+        Điền chính xác thông tin người nhận hàng. Hệ thống sẽ kiểm tra tồn kho và khóa số lượng tự động khi chốt đơn.
+    </p>
+</div>
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
-    }
+<div class="row g-4">
+    <!-- Cột trái: Form thông tin giao hàng -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">1. Thông tin người nhận hàng</h5>
 
-    <div class="row mt-3">
-        <!-- Cột trái: Form nhập thông tin người nhận -->
-        <div class="col-md-6">
-            <div class="card p-3">
-                <h5>Thông tin giao hàng</h5>
-                <form asp-action="Checkout" method="post">
+                <form asp-controller="Order" asp-action="Checkout" method="post">
+                    @Html.AntiForgeryToken()
+
                     <div class="mb-3">
-                        <label class="form-label">Họ tên người nhận (*)</label>
-                        <input type="text" name="receiverName" class="form-control" required />
+                        <label for="receiverName" class="form-label fw-semibold">
+                            Họ và tên người nhận <span class="text-danger">*</span>
+                        </label>
+                        <input id="receiverName" type="text" name="receiverName" class="form-control form-control-lg"
+                               placeholder="Ví dụ: Nguyễn Văn An" required />
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label">Số điện thoại (*)</label>
-                        <input type="tel" name="receiverPhone" class="form-control" required />
+                        <label for="receiverPhone" class="form-label fw-semibold">
+                            Số điện thoại liên hệ <span class="text-danger">*</span>
+                        </label>
+                        <input id="receiverPhone" type="tel" name="receiverPhone" class="form-control form-control-lg"
+                               placeholder="Ví dụ: 0901234567" required />
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label">Địa chỉ nhận hàng chi tiết (*)</label>
-                        <textarea name="shippingAddress" class="form-control" rows="2" required></textarea>
+                        <label for="shippingAddress" class="form-label fw-semibold">
+                            Địa chỉ giao hàng chi tiết <span class="text-danger">*</span>
+                        </label>
+                        <textarea id="shippingAddress" name="shippingAddress" class="form-control" rows="3"
+                                  placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
+                                  required></textarea>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Ghi chú đơn hàng</label>
-                        <input type="text" name="note" class="form-control" placeholder="VD: Giao giờ hành chính..." />
+
+                    <div class="mb-4">
+                        <label for="note" class="form-label fw-semibold">Ghi chú cho cửa hàng / shipper (tùy chọn)</label>
+                        <input id="note" type="text" name="note" class="form-control"
+                               placeholder="Ví dụ: Gọi trước khi giao, giao giờ hành chính..." />
                     </div>
-                    <div class="alert alert-secondary small">
-                        Phương thức thanh toán: <strong>Thanh toán tiền mặt khi nhận hàng (COD)</strong>
+
+                    <div class="p-3 rounded-3 bg-light border mb-4">
+                        <div class="fw-bold mb-1">2. Phương thức thanh toán</div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="paymentMethod" id="codMethod" checked />
+                            <label class="form-check-label" for="codMethod">
+                                Thanh toán tiền mặt khi nhận hàng (COD)
+                            </label>
+                        </div>
+                        <small class="text-muted d-block mt-1">
+                            Bạn kiểm tra tình trạng máy và thanh toán trực tiếp cho nhân viên giao hàng.
+                        </small>
                     </div>
-                    <button type="submit" class="btn btn-success w-100 fw-bold">XÁC NHẬN ĐẶT HÀNG</button>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg fw-bold py-3">
+                            XÁC NHẬN ĐẶT HÀNG
+                        </button>
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+                            Quay lại chỉnh sửa giỏ hàng
+                        </a>
+                    </div>
                 </form>
             </div>
         </div>
+    </div>
 
-        <!-- Cột phải: Tóm tắt đơn hàng -->
-        <div class="col-md-6">
-            <div class="card p-3 bg-light">
-                <h5>Tóm tắt sản phẩm (@cartItems?.Count món)</h5>
+    <!-- Cột phải: Tóm tắt đơn hàng -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 bg-white">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Tóm tắt đơn hàng (@cartItems.Sum(x => x.Quantity) máy)</h5>
+
                 <ul class="list-group list-group-flush mb-3">
-                    @if (cartItems != null)
+                    @foreach (var item in cartItems)
                     {
-                        foreach (var item in cartItems)
-                        {
-                            <li class="list-group-item d-flex justify-content-between bg-light">
-                                <span>@item.ProductName <strong>(x@item.Quantity)</strong></span>
-                                <span>@item.TotalPrice.ToString("N0") VNĐ</span>
-                            </li>
-                        }
+                        <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start">
+                            <div class="pe-3">
+                                <div class="fw-semibold">@item.ProductName</div>
+                                <small class="text-muted">
+                                    @item.Price.ToString("N0") VNĐ &times; @item.Quantity
+                                </small>
+                            </div>
+                            <span class="fw-bold text-dark">@item.TotalPrice.ToString("N0") VNĐ</span>
+                        </li>
                     }
                 </ul>
-                <h5 class="d-flex justify-content-between text-danger">
-                    <span>Tổng cộng:</span>
-                    <span>@ViewBag.TotalAmount.ToString("N0") VNĐ</span>
-                </h5>
+
+                <div class="border-top pt-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span>@totalAmount.ToString("N0") VNĐ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Phí giao hàng:</span>
+                        <span class="text-success fw-semibold">0 VNĐ</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                        <span class="fw-bold fs-6">Tổng thanh toán:</span>
+                        <span class="fw-bold fs-4 text-danger">@totalAmount.ToString("N0") VNĐ</span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
