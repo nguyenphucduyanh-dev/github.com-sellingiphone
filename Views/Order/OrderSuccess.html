@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+    var orderId = ViewBag.OrderId;
+}
+
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 text-center p-4 p-md-5">
+            <div class="card-body">
+                <span class="badge bg-success fs-6 px-3 py-2 mb-3">ĐẶT HÀNG THÀNH CÔNG</span>
+                <h2 class="fw-bold mb-2">Cảm Ơn Bạn Đã Mua Sắm!</h2>
+                <p class="text-muted mb-4">
+                    Đơn hàng của bạn đã được ghi nhận vào hệ thống và đang chờ bộ phận quản trị xác nhận.
+                </p>
+
+                <div class="p-3 bg-light rounded-3 border mb-4">
+                    <div class="text-muted small">Mã đơn hàng của bạn</div>
+                    <div class="fs-3 fw-bold text-primary">#@orderId</div>
+                </div>
+
+                <p class="small text-muted mb-4">
+                    Số lượng tồn kho của sản phẩm đã được cập nhật tự động. Cửa hàng sẽ sớm liên hệ qua số điện thoại
+                    bạn đã cung cấp để xác nhận giao hàng.
+                </p>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-primary fw-semibold px-4">
+                        Tiếp tục mua sắm
+                    </a>
+                    <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary px-4">
+                        Kiểm tra giỏ hàng
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
