@@ -2,53 +2,121 @@
 
 @{
     ViewData["Title"] = "Giỏ hàng của bạn";
+    decimal totalAmount = ViewBag.TotalAmount != null ? Convert.ToDecimal(ViewBag.TotalAmount) : 0m;
+    int totalItems = Model?.Sum(x => x.Quantity) ?? 0;
 }
 
-<div class="container mt-4">
-    <h2>Giỏ Hàng Điện Thoại</h2>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Giỏ Hàng Của Bạn</h2>
+        <p class="text-muted mb-0">Kiểm tra lại mẫu điện thoại, số lượng và tổng tiền trước khi tiến hành đặt hàng.</p>
+    </div>
+    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-primary">
+        &larr; Tiếp tục chọn điện thoại
+    </a>
+</div>
 
-    @if (Model == null || !Model.Any())
-    {
-        <div class="alert alert-info mt-3">
-            Giỏ hàng của bạn đang trống. <a asp-controller="Product" asp-action="Index">Quay lại mua sắm</a>
+@if (Model == null || !Model.Any())
+{
+    <div class="card border-0 shadow-sm rounded-4 text-center py-5">
+        <div class="card-body">
+            <h4 class="fw-bold mb-2">Giỏ hàng hiện đang trống</h4>
+            <p class="text-muted mb-4">Bạn chưa thêm chiếc điện thoại nào vào giỏ hàng.</p>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-primary px-4 py-2 fw-semibold">
+                Khám phá sản phẩm ngay
+            </a>
         </div>
-    }
-    else
-    {
-        <table class="table table-bordered align-middle mt-3">
-            <thead class="table-dark">
-                <tr>
-                    <th>Hình ảnh</th>
-                    <th>Tên sản phẩm</th>
-                    <th>Giá bán</th>
-                    <th>Số lượng</th>
-                    <th>Thành tiền</th>
-                    <th>Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td><img src="@item.ImageUrl" style="width: 60px; height: 60px; object-fit: cover;" /></td>
-                        <td>@item.ProductName</td>
-                        <td>@item.Price.ToString("N0") VNĐ</td>
-                        <td>@item.Quantity</td>
-                        <td class="fw-bold text-danger">@item.TotalPrice.ToString("N0") VNĐ</td>
-                        <td>
-                            <a asp-action="Remove" asp-route-id="@item.ProductId" class="btn btn-danger btn-sm">Xóa</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <!-- Bảng danh sách sản phẩm -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th class="ps-4">Sản phẩm</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Thành tiền</th>
+                                <th class="text-center pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var thumbUrl = string.IsNullOrWhiteSpace(item.ImageUrl)
+                                    ? "https://via.placeholder.com/80x80?text=Phone"
+                                    : item.ImageUrl;
 
-        <div class="d-flex justify-content-between align-items-center mt-4">
-            <h4>Tổng tiền thanh toán: <span class="text-danger">@ViewBag.TotalAmount.ToString("N0") VNĐ</span></h4>
-            <div>
-                <a asp-controller="Product" asp-action="Index" class="btn btn-secondary">Tiếp tục mua hàng</a>
-                <a asp-controller="Order" asp-action="Checkout" class="btn btn-success">Tiến hành đặt hàng</a>
+                                <tr>
+                                    <td class="ps-4 py-3">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="@thumbUrl" alt="@item.ProductName"
+                                                 class="rounded border bg-light p-1"
+                                                 style="width: 68px; height: 68px; object-fit: contain;" />
+                                            <div>
+                                                <div class="fw-bold">@item.ProductName</div>
+                                                <div class="text-muted small">Mã SP: #@item.ProductId</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-end fw-semibold">@item.Price.ToString("N0") VNĐ</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-dark border fs-6 px-3 py-2">@item.Quantity</span>
+                                    </td>
+                                    <td class="text-end fw-bold text-danger">@item.TotalPrice.ToString("N0") VNĐ</td>
+                                    <td class="text-center pe-4">
+                                        <a asp-controller="Cart" asp-action="Remove" asp-route-id="@item.ProductId"
+                                           class="btn btn-outline-danger btn-sm"
+                                           onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này khỏi giỏ hàng?');">
+                                            Xóa
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-    }
-</div>
+
+        <!-- Khung tổng kết thanh toán -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Tóm tắt giỏ hàng</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Số dòng sản phẩm:</span>
+                        <span class="fw-semibold">@Model.Count</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Tổng số máy:</span>
+                        <span class="fw-semibold">@totalItems máy</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Phí vận chuyển:</span>
+                        <span class="text-success fw-semibold">Miễn phí</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <span class="fw-bold fs-6">Tổng cộng:</span>
+                        <span class="fw-bold fs-5 text-danger">@totalAmount.ToString("N0") VNĐ</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a asp-controller="Order" asp-action="Checkout" class="btn btn-success btn-lg fw-bold">
+                            Tiến hành đặt hàng
+                        </a>
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary">
+                            Thêm sản phẩm khác
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
