@@ -1,119 +1,769 @@
-@{
-    ViewData["Title"] = "Xác nhận đặt hàng";
-    var cartItems = ViewBag.CartItems as List<PhoneStore.Web.Models.CartItem> ?? new List<PhoneStore.Web.Models.CartItem>();
-    decimal totalAmount = ViewBag.TotalAmount != null ? Convert.ToDecimal(ViewBag.TotalAmount) : 0m;
-}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thanh Toán & Xác Nhận Đặt Hàng - PhoneStore PRO</title>
 
-<div class="mb-4">
-    <h2 class="fw-bold mb-1">Thanh Toán & Đặt Hàng</h2>
-    <p class="text-muted mb-0">
-        Điền chính xác thông tin người nhận hàng. Hệ thống sẽ kiểm tra tồn kho và khóa số lượng tự động khi chốt đơn.
-    </p>
-</div>
+    <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-<div class="row g-4">
-    <!-- Cột trái: Form thông tin giao hàng -->
-    <div class="col-lg-7">
-        <div class="card border-0 shadow-sm rounded-4">
-            <div class="card-body p-4">
-                <h5 class="fw-bold mb-3">1. Thông tin người nhận hàng</h5>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-                <form asp-controller="Order" asp-action="Checkout" method="post">
-                    @Html.AntiForgeryToken()
+    <style>
+        :root {
+            --brand-dark: #0f172a;
+            --brand-navy: #1e293b;
+            --brand-primary: #2563eb;
+            --brand-primary-hover: #1d4ed8;
+            --brand-success: #16a34a;
+            --brand-danger: #dc2626;
+            --bg-page: #f1f5f9;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
 
-                    <div class="mb-3">
-                        <label for="receiverName" class="form-label fw-semibold">
-                            Họ và tên người nhận <span class="text-danger">*</span>
-                        </label>
-                        <input id="receiverName" type="text" name="receiverName" class="form-control form-control-lg"
-                               placeholder="Ví dụ: Nguyễn Văn An" required />
-                    </div>
+        * {
+            box-sizing: border-box;
+        }
 
-                    <div class="mb-3">
-                        <label for="receiverPhone" class="form-label fw-semibold">
-                            Số điện thoại liên hệ <span class="text-danger">*</span>
-                        </label>
-                        <input id="receiverPhone" type="tel" name="receiverPhone" class="form-control form-control-lg"
-                               placeholder="Ví dụ: 0901234567" required />
-                    </div>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+        }
 
-                    <div class="mb-3">
-                        <label for="shippingAddress" class="form-label fw-semibold">
-                            Địa chỉ giao hàng chi tiết <span class="text-danger">*</span>
-                        </label>
-                        <textarea id="shippingAddress" name="shippingAddress" class="form-control" rows="3"
-                                  placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
-                                  required></textarea>
-                    </div>
+        /* Top Announcement */
+        .top-announcement {
+            background: linear-gradient(90deg, #1d4ed8 0%, #0f172a 50%, #1d4ed8 100%);
+            color: #ffffff;
+            font-size: 0.82rem;
+            padding: 0.45rem 0;
+        }
 
-                    <div class="mb-4">
-                        <label for="note" class="form-label fw-semibold">Ghi chú cho cửa hàng / shipper (tùy chọn)</label>
-                        <input id="note" type="text" name="note" class="form-control"
-                               placeholder="Ví dụ: Gọi trước khi giao, giao giờ hành chính..." />
-                    </div>
+        /* Navbar */
+        .site-navbar {
+            background-color: #0f172a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.14);
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
 
-                    <div class="p-3 rounded-3 bg-light border mb-4">
-                        <div class="fw-bold mb-1">2. Phương thức thanh toán</div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="radio" name="paymentMethod" id="codMethod" checked />
-                            <label class="form-check-label" for="codMethod">
-                                Thanh toán tiền mặt khi nhận hàng (COD)
-                            </label>
-                        </div>
-                        <small class="text-muted d-block mt-1">
-                            Bạn kiểm tra tình trạng máy và thanh toán trực tiếp cho nhân viên giao hàng.
-                        </small>
-                    </div>
+        .site-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.7rem;
+            text-decoration: none;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.35rem;
+        }
 
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-success btn-lg fw-bold py-3">
-                            XÁC NHẬN ĐẶT HÀNG
-                        </button>
-                        <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
-                            Quay lại chỉnh sửa giỏ hàng
-                        </a>
-                    </div>
-                </form>
-            </div>
+        .site-brand-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.25rem;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        .site-navbar .nav-link {
+            color: #cbd5e1;
+            font-weight: 500;
+            font-size: 0.93rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 9px;
+            transition: all 0.18s ease;
+        }
+
+        .site-navbar .nav-link:hover,
+        .site-navbar .nav-link.active {
+            color: #ffffff;
+            background-color: rgba(37, 99, 235, 0.25);
+        }
+
+        /* Main Area */
+        .site-main {
+            flex: 1 0 auto;
+            padding: 2rem 0 3.5rem;
+        }
+
+        /* Checkout Banner */
+        .checkout-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 1.75rem 2rem;
+            box-shadow: 0 12px 28px rgba(30, 58, 138, 0.16);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .checkout-banner::after {
+            content: "";
+            position: absolute;
+            right: -45px;
+            top: -45px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            pointer-events: none;
+        }
+
+        /* Checkout Stepper */
+        .checkout-stepper {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .checkout-stepper::before {
+            content: "";
+            position: absolute;
+            top: 20px;
+            left: 15%;
+            right: 15%;
+            height: 3px;
+            background-color: #cbd5e1;
+            z-index: 1;
+        }
+
+        .checkout-step {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            flex: 1;
+        }
+
+        .step-badge-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            color: #64748b;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.4rem;
+        }
+
+        .checkout-step.done .step-badge-circle {
+            background-color: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+
+        .checkout-step.active .step-badge-circle {
+            background-color: #2563eb;
+            border-color: #93c5fd;
+            color: #ffffff;
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.18);
+        }
+
+        /* Cards */
+        .surface-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .section-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.5rem;
+        }
+
+        /* Payment option box */
+        .payment-option-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            background-color: #ffffff;
+        }
+
+        .payment-option-card:hover {
+            border-color: #93c5fd;
+            background-color: #f8fafc;
+        }
+
+        .payment-option-card.selected {
+            border-color: #2563eb;
+            background-color: #eff6ff;
+        }
+
+        /* Product Mini Thumb */
+        .mini-phone-thumb {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2563eb;
+            font-size: 1.45rem;
+            flex-shrink: 0;
+        }
+
+        .sticky-summary {
+            position: sticky;
+            top: 90px;
+        }
+
+        /* Footer */
+        .site-footer {
+            flex-shrink: 0;
+            background: linear-gradient(180deg, #0f172a 0%, #090d16 100%);
+            color: #cbd5e1;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background-color: rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Dải thông báo trên cùng -->
+    <div class="top-announcement d-none d-md-block">
+        <div class="container d-flex justify-content-between align-items-center">
+            <span>
+                <i class="bi bi-shield-lock-fill text-warning me-1"></i>
+                Giao dịch được bảo vệ bằng Database Transaction &bull; Kiểm tra tồn kho tự động trước khi chốt đơn
+            </span>
+            <span>
+                <i class="bi bi-truck me-1"></i> Miễn phí giao hàng tiêu chuẩn toàn quốc
+            </span>
         </div>
     </div>
 
-    <!-- Cột phải: Tóm tắt đơn hàng -->
-    <div class="col-lg-5">
-        <div class="card border-0 shadow-sm rounded-4 bg-white">
-            <div class="card-body p-4">
-                <h5 class="fw-bold mb-3">Tóm tắt đơn hàng (@cartItems.Sum(x => x.Quantity) máy)</h5>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark site-navbar py-2">
+        <div class="container">
+            <a class="site-brand navbar-brand py-1" href="../Shared/Layout.html">
+                <span class="site-brand-logo"><i class="bi bi-phone-fill"></i></span>
+                <span>PhoneStore <span class="badge bg-primary fs-6 align-middle ms-1">PRO</span></span>
+            </a>
 
-                <ul class="list-group list-group-flush mb-3">
-                    @foreach (var item in cartItems)
-                    {
-                        <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-start">
-                            <div class="pe-3">
-                                <div class="fw-semibold">@item.ProductName</div>
-                                <small class="text-muted">
-                                    @item.Price.ToString("N0") VNĐ &times; @item.Quantity
-                                </small>
-                            </div>
-                            <span class="fw-bold text-dark">@item.TotalPrice.ToString("N0") VNĐ</span>
-                        </li>
-                    }
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#checkoutNavbar" aria-controls="checkoutNavbar"
+                    aria-expanded="false" aria-label="Mở menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="checkoutNavbar">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-1">
+                    <li class="nav-item">
+                        <a class="nav-link" href="../Shared/Layout.html"><i class="bi bi-house-door me-1"></i>Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Product/Index"><i class="bi bi-phone me-1"></i>Sản phẩm</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/Cart/Index"><i class="bi bi-cart3 me-1"></i>Giỏ hàng</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active fw-semibold" href="Checkout.html"><i class="bi bi-credit-card me-1"></i>Thanh toán</a>
+                    </li>
                 </ul>
 
-                <div class="border-top pt-3">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Tạm tính:</span>
-                        <span>@totalAmount.ToString("N0") VNĐ</span>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-light text-dark px-3 py-2 fw-semibold">
+                        <i class="bi bi-person-check-fill text-primary me-1"></i> Khách Hàng Mẫu
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Nội dung chính -->
+    <main class="site-main">
+        <div class="container">
+
+            <!-- Khu vực thông báo lỗi / cảnh báo -->
+            <div id="checkoutAlertArea"></div>
+
+            <!-- Banner tiêu đề -->
+            <div class="checkout-banner mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-8">
+                        <span class="badge bg-warning text-dark fw-bold px-3 py-1 mb-2">BƯỚC 2 / 3 - XÁC NHẬN ĐƠN HÀNG</span>
+                        <h1 class="fw-bold h2 mb-2">Thanh Toán & Thông Tin Giao Hàng</h1>
+                        <p class="mb-0 text-light opacity-75 small">
+                            Vui lòng điền chính xác thông tin người nhận. Hệ thống sẽ khóa số lượng máy trong kho ngay khi bạn xác nhận đặt hàng.
+                        </p>
                     </div>
-                    <div class="d-flex justify-content-between mb-3">
-                        <span class="text-muted">Phí giao hàng:</span>
-                        <span class="text-success fw-semibold">0 VNĐ</span>
+                    <div class="col-lg-4 text-lg-end">
+                        <button type="button" class="btn btn-light btn-sm fw-bold px-3 py-2" onclick="fillSampleReceiver()">
+                            <i class="bi bi-magic me-1 text-primary"></i> Điền nhanh thông tin mẫu
+                        </button>
                     </div>
-                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                        <span class="fw-bold fs-6">Tổng thanh toán:</span>
-                        <span class="fw-bold fs-4 text-danger">@totalAmount.ToString("N0") VNĐ</span>
+                </div>
+            </div>
+
+            <!-- Thanh tiến trình 3 bước -->
+            <div class="surface-card p-3 p-md-4 mb-4">
+                <div class="checkout-stepper">
+                    <div class="checkout-step done">
+                        <div class="step-badge-circle"><i class="bi bi-check-lg"></i></div>
+                        <div class="small fw-bold text-success">1. Giỏ hàng</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Đã chọn thiết bị</div>
+                    </div>
+                    <div class="checkout-step active">
+                        <div class="step-badge-circle">2</div>
+                        <div class="small fw-bold text-primary">2. Thanh toán</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Nhập địa chỉ & COD</div>
+                    </div>
+                    <div class="checkout-step">
+                        <div class="step-badge-circle">3</div>
+                        <div class="small fw-bold text-muted">3. Hoàn tất</div>
+                        <div class="text-muted" style="font-size: 0.75rem;">Nhận mã đơn hàng</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bố cục 2 cột -->
+            <div class="row g-4">
+                <!-- CỘT TRÁI: Form thông tin giao hàng & phương thức thanh toán -->
+                <div class="col-lg-7">
+                    <form id="checkoutForm" novalidate onsubmit="submitCheckoutOrder(event)">
+                        <!-- Phần 1: Thông tin người nhận -->
+                        <div class="surface-card p-4 mb-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold fs-6 mb-0">
+                                    <span class="section-number">1</span> Thông tin người nhận hàng
+                                </h5>
+                                <span class="text-danger small fw-semibold">* Bắt buộc nhập</span>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="receiverName" class="form-label small fw-bold">
+                                        Họ và tên người nhận <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" id="receiverName" class="form-control form-control-lg"
+                                           placeholder="Ví dụ: Nguyễn Minh Khang" required />
+                                    <div class="invalid-feedback">Vui lòng nhập họ và tên người nhận hàng.</div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="receiverPhone" class="form-label small fw-bold">
+                                        Số điện thoại liên hệ <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="tel" id="receiverPhone" class="form-control form-control-lg"
+                                           placeholder="Ví dụ: 0908112233" required />
+                                    <div class="invalid-feedback">Vui lòng nhập số điện thoại hợp lệ (9-11 chữ số).</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="receiverEmail" class="form-label small fw-bold">
+                                        Email nhận thông báo đơn hàng
+                                    </label>
+                                    <input type="email" id="receiverEmail" class="form-control"
+                                           value="customer@phonestore.local" placeholder="name@example.com" />
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="shippingAddress" class="form-label small fw-bold">
+                                        Địa chỉ giao hàng chi tiết <span class="text-danger">*</span>
+                                    </label>
+                                    <textarea id="shippingAddress" class="form-control" rows="3"
+                                              placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố..."
+                                              required></textarea>
+                                    <div class="invalid-feedback">Vui lòng nhập địa chỉ giao hàng cụ thể.</div>
+                                </div>
+
+                                <div class="col-12">
+                                    <label for="orderNote" class="form-label small fw-bold">
+                                        Ghi chú giao hàng (tùy chọn)
+                                    </label>
+                                    <input type="text" id="orderNote" class="form-control"
+                                           placeholder="Ví dụ: Giao giờ hành chính, gọi trước 15 phút, kiểm tra nguyên seal..." />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Phần 2: Phương thức thanh toán -->
+                        <div class="surface-card p-4 mb-4">
+                            <h5 class="fw-bold fs-6 mb-3">
+                                <span class="section-number">2</span> Phương thức thanh toán
+                            </h5>
+
+                            <div class="d-flex flex-column gap-3">
+                                <label class="payment-option-card selected" id="cardCodOption" onclick="selectPaymentMethod('COD')">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <input class="form-check-input mt-1" type="radio" name="paymentMethod" value="COD" checked />
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="fw-bold text-dark">
+                                                    <i class="bi bi-cash-coin text-success me-1"></i>
+                                                    Thanh toán tiền mặt khi nhận hàng (COD)
+                                                </span>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Phổ biến</span>
+                                            </div>
+                                            <p class="small text-muted mb-0 mt-1">
+                                                Bạn được kiểm tra ngoại quan hộp máy và thanh toán trực tiếp cho nhân viên giao vận.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </label>
+
+                                <label class="payment-option-card" id="cardBankOption" onclick="selectPaymentMethod('BANK')">
+                                    <div class="d-flex align-items-start gap-3">
+                                        <input class="form-check-input mt-1" type="radio" name="paymentMethod" value="BANK" />
+                                        <div class="flex-grow-1">
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <span class="fw-bold text-dark">
+                                                    <i class="bi bi-qr-code-scan text-primary me-1"></i>
+                                                    Chuyển khoản ngân hàng nhanh (VietQR)
+                                                </span>
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Xác nhận tự động</span>
+                                            </div>
+                                            <p class="small text-muted mb-0 mt-1">
+                                                Chuyển khoản qua mã QR ngân hàng nội địa 24/7 với nội dung mã đơn hàng.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Phần 3: Điều khoản & Nút xác nhận -->
+                        <div class="surface-card p-4">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="agreeTermsCheck" checked required />
+                                <label class="form-check-label small text-muted" for="agreeTermsCheck">
+                                    Tôi xác nhận thông tin đặt hàng là chính xác và đồng ý với chính sách bảo hành, đổi trả của <strong>PhoneStore PRO</strong>.
+                                </label>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" id="btnConfirmCheckout" class="btn btn-success btn-lg fw-bold py-3 shadow-sm">
+                                    <i class="bi bi-bag-check-fill me-2"></i>XÁC NHẬN ĐẶT HÀNG
+                                </button>
+                                <a href="/Cart/Index" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i> Quay lại giỏ hàng
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- CỘT PHẢI: Tóm tắt đơn hàng -->
+                <div class="col-lg-5">
+                    <div class="surface-card p-4 sticky-summary">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold fs-6 mb-0">
+                                <i class="bi bi-receipt me-2 text-primary"></i>Tóm tắt đơn hàng
+                            </h5>
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle" id="summaryItemCountBadge">
+                                2 sản phẩm
+                            </span>
+                        </div>
+
+                        <!-- Danh sách sản phẩm trong đơn -->
+                        <div class="d-flex flex-column gap-3 mb-3" id="checkoutSummaryItems">
+                            <!-- Render bằng JS -->
+                        </div>
+
+                        <hr />
+
+                        <!-- Mã ưu đãi thử nghiệm -->
+                        <div class="mb-3">
+                            <label for="promoCodeInput" class="form-label small fw-semibold text-muted">
+                                Mã giảm giá (Nhập thử: <code>PHONESTORE500</code>)
+                            </label>
+                            <div class="input-group">
+                                <input type="text" id="promoCodeInput" class="form-control" placeholder="Nhập mã ưu đãi..." />
+                                <button type="button" class="btn btn-outline-primary fw-semibold" onclick="applyPromoCode()">
+                                    Áp dụng
+                                </button>
+                            </div>
+                            <div id="promoFeedback" class="small mt-1"></div>
+                        </div>
+
+                        <hr />
+
+                        <!-- Chi tiết tính tiền -->
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Tạm tính tiền hàng:</span>
+                            <span class="fw-semibold" id="checkoutSubTotal">0 VNĐ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Phí vận chuyển tiêu chuẩn:</span>
+                            <span class="text-success fw-semibold">Miễn phí (0 VNĐ)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 small">
+                            <span class="text-muted">Giảm giá ưu đãi:</span>
+                            <span class="text-success fw-semibold" id="checkoutDiscount">-0 VNĐ</span>
+                        </div>
+
+                        <div class="p-3 rounded-3 bg-light border d-flex justify-content-between align-items-center mb-3">
+                            <div>
+                                <div class="fw-bold text-dark">Tổng thanh toán</div>
+                                <small class="text-muted">Đã bao gồm thuế VAT</small>
+                            </div>
+                            <div class="fs-4 fw-bold text-danger" id="checkoutGrandTotal">0 VNĐ</div>
+                        </div>
+
+                        <div class="small text-muted bg-primary-subtle text-primary-emphasis p-3 rounded-3">
+                            <i class="bi bi-shield-check me-1 fw-bold"></i>
+                            Hệ thống áp dụng <strong>Database Transaction</strong> để kiểm tra tồn kho và trừ số lượng an toàn, đảm bảo không xảy ra tình trạng âm kho.
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-bottom py-3">
+            <div class="container d-flex flex-column flex-sm-row justify-content-between align-items-center small text-secondary gap-2">
+                <span>&copy; 2026 PhoneStore PRO - Hệ thống Quản lý & Bán Điện Thoại.</span>
+                <span>Thanh toán an toàn &bull; Bảo hành chính hãng 12 tháng</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Danh sách sản phẩm mẫu trong giỏ hàng
+        const sampleCheckoutCart = [
+            {
+                productId: 1,
+                productName: "iPhone 16 Pro Max 256GB - Titan Sa Mạc",
+                brand: "Apple",
+                price: 34990000,
+                quantity: 1,
+                stockRemaining: 15
+            },
+            {
+                productId: 3,
+                productName: "Xiaomi 14T Pro 512GB - Titan Xám",
+                brand: "Xiaomi",
+                price: 16990000,
+                quantity: 1,
+                stockRemaining: 20
+            }
+        ];
+
+        let discountAmount = 0;
+        let selectedPayment = "COD";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderCheckoutSummary();
+        });
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString("vi-VN") + " VNĐ";
+        }
+
+        function renderCheckoutSummary() {
+            const listContainer = document.getElementById("checkoutSummaryItems");
+            const totalDevices = sampleCheckoutCart.reduce((s, item) => s + item.quantity, 0);
+            const subTotal = sampleCheckoutCart.reduce((s, item) => s + item.price * item.quantity, 0);
+            const grandTotal = Math.max(0, subTotal - discountAmount);
+
+            document.getElementById("summaryItemCountBadge").textContent = `${totalDevices} thiết bị`;
+
+            listContainer.innerHTML = sampleCheckoutCart.map(item => `
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="mini-phone-thumb position-relative">
+                            <i class="bi bi-phone"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-dark">
+                                ${item.quantity}
+                            </span>
+                        </div>
+                        <div>
+                            <div class="fw-bold small text-dark">${item.productName}</div>
+                            <div class="text-muted" style="font-size: 0.78rem;">
+                                ${formatCurrency(item.price)} &times; ${item.quantity} &bull; Kho còn ${item.stockRemaining}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="fw-bold small text-dark text-nowrap">
+                        ${formatCurrency(item.price * item.quantity)}
+                    </div>
+                </div>
+            `).join("");
+
+            document.getElementById("checkoutSubTotal").textContent = formatCurrency(subTotal);
+            document.getElementById("checkoutDiscount").textContent = `-${formatCurrency(discountAmount)}`;
+            document.getElementById("checkoutGrandTotal").textContent = formatCurrency(grandTotal);
+        }
+
+        function selectPaymentMethod(method) {
+            selectedPayment = method;
+            const codCard = document.getElementById("cardCodOption");
+            const bankCard = document.getElementById("cardBankOption");
+
+            if (method === "COD") {
+                codCard.classList.add("selected");
+                bankCard.classList.remove("selected");
+                codCard.querySelector("input").checked = true;
+            } else {
+                bankCard.classList.add("selected");
+                codCard.classList.remove("selected");
+                bankCard.querySelector("input").checked = true;
+            }
+        }
+
+        function applyPromoCode() {
+            const code = document.getElementById("promoCodeInput").value.trim().toUpperCase();
+            const feedback = document.getElementById("promoFeedback");
+
+            if (code === "PHONESTORE500") {
+                discountAmount = 500000;
+                feedback.innerHTML = `<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Áp dụng thành công mã giảm 500.000 VNĐ!</span>`;
+            } else if (!code) {
+                discountAmount = 0;
+                feedback.innerHTML = `<span class="text-muted">Vui lòng nhập mã giảm giá.</span>`;
+            } else {
+                discountAmount = 0;
+                feedback.innerHTML = `<span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Mã ưu đãi không hợp lệ hoặc đã hết hạn.</span>`;
+            }
+
+            renderCheckoutSummary();
+        }
+
+        function fillSampleReceiver() {
+            document.getElementById("receiverName").value = "Nguyễn Minh Khang";
+            document.getElementById("receiverPhone").value = "0908112233";
+            document.getElementById("receiverEmail").value = "khang.nguyen@gmail.com";
+            document.getElementById("shippingAddress").value = "72 Lê Thánh Tôn, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh";
+            document.getElementById("orderNote").value = "Giao giờ hành chính, gọi trước 15 phút";
+        }
+
+        function submitCheckoutOrder(event) {
+            event.preventDefault();
+
+            const nameInput = document.getElementById("receiverName");
+            const phoneInput = document.getElementById("receiverPhone");
+            const addressInput = document.getElementById("shippingAddress");
+            const emailInput = document.getElementById("receiverEmail");
+            const noteInput = document.getElementById("orderNote");
+            const agreeCheck = document.getElementById("agreeTermsCheck");
+
+            let isValid = true;
+
+            if (!nameInput.value.trim()) {
+                nameInput.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                nameInput.classList.remove("is-invalid");
+            }
+
+            const phoneDigits = phoneInput.value.replace(/\s+/g, "");
+            if (!/^[0-9]{9,11}$/.test(phoneDigits)) {
+                phoneInput.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                phoneInput.classList.remove("is-invalid");
+            }
+
+            if (!addressInput.value.trim()) {
+                addressInput.classList.add("is-invalid");
+                isValid = false;
+            } else {
+                addressInput.classList.remove("is-invalid");
+            }
+
+            if (!agreeCheck.checked) {
+                showCheckoutAlert("Vui lòng tích chọn đồng ý điều khoản trước khi đặt hàng.", "warning");
+                return;
+            }
+
+            if (!isValid) {
+                showCheckoutAlert("Vui lòng kiểm tra và điền đầy đủ các trường thông tin bắt buộc.", "danger");
+                return;
+            }
+
+            const subTotal = sampleCheckoutCart.reduce((s, item) => s + item.price * item.quantity, 0);
+            const grandTotal = Math.max(0, subTotal - discountAmount);
+            const generatedOrderId = Math.floor(1006 + Math.random() * 890);
+
+            const now = new Date();
+            const pad = n => n.toString().padStart(2, "0");
+            const formattedDate = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+            const createdOrder = {
+                id: generatedOrderId,
+                orderDate: formattedDate,
+                receiverName: nameInput.value.trim(),
+                receiverPhone: phoneInput.value.trim(),
+                receiverEmail: emailInput.value.trim() || "customer@phonestore.local",
+                shippingAddress: addressInput.value.trim(),
+                note: noteInput.value.trim(),
+                paymentMethod: selectedPayment === "COD"
+                    ? "Thanh toán tiền mặt khi nhận hàng (COD)"
+                    : "Chuyển khoản ngân hàng nhanh (VietQR)",
+                subTotal: subTotal,
+                discount: discountAmount,
+                totalAmount: grandTotal,
+                items: sampleCheckoutCart
+            };
+
+            try {
+                localStorage.setItem("phonestore_last_order", JSON.stringify(createdOrder));
+            } catch (e) {
+                // Bỏ qua nếu trình duyệt chặn localStorage ở chế độ file cục bộ
+            }
+
+            // Chuyển sang trang OrderSuccess.html kèm mã đơn trên URL
+            window.location.href = `OrderSuccess.html?id=${generatedOrderId}`;
+        }
+
+        function showCheckoutAlert(message, type = "danger") {
+            const area = document.getElementById("checkoutAlertArea");
+            area.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i><strong>Thông báo:</strong> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            `;
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+    </script>
+</body>
+</html>
