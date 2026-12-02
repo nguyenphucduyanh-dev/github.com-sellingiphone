@@ -1,86 +1,134 @@
 @model PhoneStore.Web.Models.Order
 
 @{
-    ViewData["Title"] = "Chi tiết đơn hàng #" + Model.Id;
+    ViewData["Title"] = $"Chi tiết đơn hàng #{Model.Id}";
+    bool isClosedOrder = Model.Status == 2 || Model.Status == -1;
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3>Chi Tiết Đơn Hàng #@Model.Id</h3>
-        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Chi Tiết Đơn Hàng #@Model.Id</h2>
+        <p class="text-muted mb-0">Đặt lúc @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
     </div>
+    <a asp-controller="AdminOrder" asp-action="Index" class="btn btn-outline-secondary">
+        &larr; Quay lại danh sách đơn hàng
+    </a>
+</div>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
-    }
+<div class="row g-4">
+    <!-- Cột trái: Thông tin nhận hàng & Cập nhật trạng thái -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Thông tin nhận hàng</h5>
+                <dl class="row mb-0 small">
+                    <dt class="col-sm-4 text-muted">Người nhận:</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.ReceiverName</dd>
 
-    <div class="row">
-        <!-- Cột trái: Thông tin khách hàng & Form cập nhật trạng thái -->
-        <div class="col-md-5">
-            <div class="card p-3 mb-3">
-                <h5>Thông tin nhận hàng</h5>
-                <p><strong>Người nhận:</strong> @Model.ReceiverName</p>
-                <p><strong>Số điện thoại:</strong> @Model.ReceiverPhone</p>
-                <p><strong>Địa chỉ:</strong> @Model.ShippingAddress</p>
-                <p><strong>Ngày đặt:</strong> @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
-                <p><strong>Ghi chú:</strong> @(string.IsNullOrEmpty(Model.Note) ? "Không có" : Model.Note)</p>
-                
-                <hr />
-                <h5>Xử lý trạng thái đơn hàng</h5>
-                <form asp-action="UpdateStatus" method="post" class="mt-2">
+                    <dt class="col-sm-4 text-muted">Điện thoại:</dt>
+                    <dd class="col-sm-8">@Model.ReceiverPhone</dd>
+
+                    <dt class="col-sm-4 text-muted">Địa chỉ:</dt>
+                    <dd class="col-sm-8">@Model.ShippingAddress</dd>
+
+                    <dt class="col-sm-4 text-muted">Ghi chú:</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Note) ? "Không có ghi chú" : Model.Note)</dd>
+
+                    <dt class="col-sm-4 text-muted">Trạng thái:</dt>
+                    <dd class="col-sm-8">
+                        @switch (Model.Status)
+                        {
+                            case 0:
+                                <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                break;
+                            case 1:
+                                <span class="badge bg-info text-dark">Đang giao hàng</span>
+                                break;
+                            case 2:
+                                <span class="badge bg-success">Đã hoàn thành</span>
+                                break;
+                            case -1:
+                                <span class="badge bg-danger">Đã hủy</span>
+                                break;
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-2">Cập nhật trạng thái xử lý</h5>
+                <p class="text-muted small mb-3">
+                    Chọn <strong>Hủy đơn hàng (Hoàn kho)</strong> sẽ tự động cộng trả lại số lượng máy vào kho.
+                </p>
+
+                <form asp-controller="AdminOrder" asp-action="UpdateStatus" method="post">
+                    @Html.AntiForgeryToken()
                     <input type="hidden" name="orderId" value="@Model.Id" />
-                    
+
                     <div class="mb-3">
-                        <select name="newStatus" class="form-select">
-                            <option value="0" selected="@(Model.Status == 0)">Chờ xử lý</option>
-                            <option value="1" selected="@(Model.Status == 1)">Đang giao hàng</option>
-                            <option value="2" selected="@(Model.Status == 2)">Đã hoàn thành</option>
-                            <option value="-1" selected="@(Model.Status == -1)">Hủy đơn hàng (Hoàn kho)</option>
+                        <label for="newStatus" class="form-label fw-semibold small">Trạng thái mới</label>
+                        <select id="newStatus" name="newStatus" class="form-select form-select-lg" disabled="@isClosedOrder">
+                            <option value="0" selected="@(Model.Status == 0)">0 - Chờ xử lý</option>
+                            <option value="1" selected="@(Model.Status == 1)">1 - Đang giao hàng</option>
+                            <option value="2" selected="@(Model.Status == 2)">2 - Đã hoàn thành</option>
+                            <option value="-1" selected="@(Model.Status == -1)">-1 - Hủy đơn hàng (Hoàn kho)</option>
                         </select>
                     </div>
 
-                    <!-- Khóa nút cập nhật nếu đơn đã hoàn thành hoặc đã hủy để tránh sửa nhầm -->
-                    @if (Model.Status == 2 || Model.Status == -1)
+                    @if (isClosedOrder)
                     {
-                        <div class="alert alert-warning small">Đơn hàng đã đóng, không thể thay đổi trạng thái.</div>
+                        <div class="alert alert-warning small mb-0">
+                            Đơn hàng đã ở trạng thái kết thúc (Đã hoàn thành hoặc Đã hủy) nên không thể chỉnh sửa thêm.
+                        </div>
                     }
                     else
                     {
-                        <button type="submit" class="btn btn-primary w-100">Cập nhật trạng thái</button>
+                        <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold">
+                            Lưu cập nhật trạng thái
+                        </button>
                     }
                 </form>
             </div>
         </div>
+    </div>
 
-        <!-- Cột phải: Danh sách điện thoại khách đặt -->
-        <div class="col-md-7">
-            <div class="card p-3">
-                <h5>Danh sách sản phẩm đặt mua</h5>
-                <table class="table table-bordered mt-2 align-middle">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Sản phẩm</th>
-                            <th>Đơn giá</th>
-                            <th>Số lượng</th>
-                            <th>Thành tiền</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.OrderDetails)
-                        {
+    <!-- Cột phải: Danh sách sản phẩm trong đơn -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3">Danh sách điện thoại trong đơn</h5>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle mb-3">
+                        <thead class="table-light">
                             <tr>
-                                <td>@item.Product?.Name</td>
-                                <td>@item.UnitPrice.ToString("N0") VNĐ</td>
-                                <td>@item.Quantity</td>
-                                <td class="fw-bold">@((item.UnitPrice * item.Quantity).ToString("N0")) VNĐ</td>
+                                <th>Tên sản phẩm</th>
+                                <th class="text-end">Đơn giá</th>
+                                <th class="text-center">Số lượng</th>
+                                <th class="text-end">Thành tiền</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
-                <h5 class="text-end text-danger mt-2">
-                    Tổng thanh toán: @Model.TotalAmount.ToString("N0") VNĐ
-                </h5>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                var lineTotal = item.UnitPrice * item.Quantity;
+                                <tr>
+                                    <td class="fw-semibold">@(item.Product?.Name ?? $"Sản phẩm #{item.ProductId}")</td>
+                                    <td class="text-end">@item.UnitPrice.ToString("N0") VNĐ</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end fw-bold">@lineTotal.ToString("N0") VNĐ</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center border-top pt-3">
+                    <span class="fw-bold fs-6">Tổng giá trị đơn hàng:</span>
+                    <span class="fw-bold fs-4 text-danger">@Model.TotalAmount.ToString("N0") VNĐ</span>
+                </div>
             </div>
         </div>
     </div>
