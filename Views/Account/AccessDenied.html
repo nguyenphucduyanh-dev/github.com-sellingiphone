@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Không có quyền truy cập";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 text-center p-4 p-md-5">
+            <div class="card-body">
+                <span class="badge bg-danger fs-6 px-3 py-2 mb-3">403 - ACCESS DENIED</span>
+                <h2 class="fw-bold mb-2">Truy Cập Bị Từ Chối</h2>
+                <p class="text-muted mb-4">
+                    Tài khoản hiện tại của bạn không có quyền <strong>Admin</strong> để truy cập vào khu vực quản trị hệ
+                    thống.
+                </p>
+
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
+                    <a asp-controller="Product" asp-action="Index" class="btn btn-primary fw-semibold px-4">
+                        Về trang sản phẩm
+                    </a>
+                    <a asp-controller="Account" asp-action="Logout" class="btn btn-outline-danger px-4">
+                        Đăng xuất & đổi tài khoản
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
