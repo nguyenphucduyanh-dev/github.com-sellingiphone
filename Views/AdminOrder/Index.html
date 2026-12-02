@@ -1,0 +1,116 @@
+@model IEnumerable<PhoneStore.Web.Models.Order>
+
+@{
+    ViewData["Title"] = "Quản lý đơn hàng (Admin)";
+    int? selectedStatus = ViewBag.SelectedStatus as int?;
+}
+
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h2 class="fw-bold mb-1">Quản Lý Đơn Hàng</h2>
+        <p class="text-muted mb-0">Theo dõi đơn đặt hàng mới, cập nhật trạng thái giao hàng hoặc hủy đơn hoàn kho.</p>
+    </div>
+    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-dark">
+        Xem giao diện khách hàng
+    </a>
+</div>
+
+<!-- Thanh lọc theo trạng thái đơn hàng -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body py-3 px-4">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span class="fw-semibold small text-muted me-2">Lọc trạng thái:</span>
+            <a asp-controller="AdminOrder" asp-action="Index"
+               class="btn btn-sm @(selectedStatus == null ? "btn-dark" : "btn-outline-dark")">
+                Tất cả
+            </a>
+            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="0"
+               class="btn btn-sm @(selectedStatus == 0 ? "btn-warning text-dark fw-semibold" : "btn-outline-warning text-dark")">
+                Chờ xử lý
+            </a>
+            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="1"
+               class="btn btn-sm @(selectedStatus == 1 ? "btn-info text-dark fw-semibold" : "btn-outline-info text-dark")">
+                Đang giao hàng
+            </a>
+            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="2"
+               class="btn btn-sm @(selectedStatus == 2 ? "btn-success fw-semibold" : "btn-outline-success")">
+                Đã hoàn thành
+            </a>
+            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="-1"
+               class="btn btn-sm @(selectedStatus == -1 ? "btn-danger fw-semibold" : "btn-outline-danger")">
+                Đã hủy
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng danh sách đơn hàng -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th class="ps-4">Mã đơn</th>
+                    <th>Người nhận</th>
+                    <th>Số điện thoại</th>
+                    <th>Ngày đặt</th>
+                    <th class="text-end">Tổng tiền</th>
+                    <th class="text-center">Trạng thái</th>
+                    <th class="text-end pe-4">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            Không có đơn hàng nào thuộc trạng thái đang chọn.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var order in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-bold">#@order.Id</td>
+                            <td>
+                                <div class="fw-semibold">@order.ReceiverName</div>
+                                <small class="text-muted">@order.ShippingAddress</small>
+                            </td>
+                            <td>@order.ReceiverPhone</td>
+                            <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="text-end fw-bold text-danger">@order.TotalAmount.ToString("N0") VNĐ</td>
+                            <td class="text-center">
+                                @switch (order.Status)
+                                {
+                                    case 0:
+                                        <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                        break;
+                                    case 1:
+                                        <span class="badge bg-info text-dark">Đang giao hàng</span>
+                                        break;
+                                    case 2:
+                                        <span class="badge bg-success">Đã hoàn thành</span>
+                                        break;
+                                    case -1:
+                                        <span class="badge bg-danger">Đã hủy</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">Không rõ</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <a asp-controller="AdminOrder" asp-action="Details" asp-route-id="@order.Id"
+                                   class="btn btn-primary btn-sm fw-semibold">
+                                    Chi tiết / Duyệt
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
