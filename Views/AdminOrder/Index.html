@@ -1,116 +1,1031 @@
-@model IEnumerable<PhoneStore.Web.Models.Order>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quản Lý Đơn Hàng - Admin Dashboard | PhoneStore PRO</title>
 
-@{
-    ViewData["Title"] = "Quản lý đơn hàng (Admin)";
-    int? selectedStatus = ViewBag.SelectedStatus as int?;
-}
+    <!-- Bootstrap 5.3 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
 
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
-    <div>
-        <h2 class="fw-bold mb-1">Quản Lý Đơn Hàng</h2>
-        <p class="text-muted mb-0">Theo dõi đơn đặt hàng mới, cập nhật trạng thái giao hàng hoặc hủy đơn hoàn kho.</p>
-    </div>
-    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-dark">
-        Xem giao diện khách hàng
-    </a>
-</div>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-<!-- Thanh lọc theo trạng thái đơn hàng -->
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-    <div class="card-body py-3 px-4">
-        <div class="d-flex flex-wrap gap-2 align-items-center">
-            <span class="fw-semibold small text-muted me-2">Lọc trạng thái:</span>
-            <a asp-controller="AdminOrder" asp-action="Index"
-               class="btn btn-sm @(selectedStatus == null ? "btn-dark" : "btn-outline-dark")">
-                Tất cả
-            </a>
-            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="0"
-               class="btn btn-sm @(selectedStatus == 0 ? "btn-warning text-dark fw-semibold" : "btn-outline-warning text-dark")">
-                Chờ xử lý
-            </a>
-            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="1"
-               class="btn btn-sm @(selectedStatus == 1 ? "btn-info text-dark fw-semibold" : "btn-outline-info text-dark")">
-                Đang giao hàng
-            </a>
-            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="2"
-               class="btn btn-sm @(selectedStatus == 2 ? "btn-success fw-semibold" : "btn-outline-success")">
-                Đã hoàn thành
-            </a>
-            <a asp-controller="AdminOrder" asp-action="Index" asp-route-status="-1"
-               class="btn btn-sm @(selectedStatus == -1 ? "btn-danger fw-semibold" : "btn-outline-danger")">
-                Đã hủy
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --primary-dark: #0f172a;
+            --primary-navy: #1e293b;
+            --accent-blue: #2563eb;
+            --accent-blue-hover: #1d4ed8;
+            --bg-body: #f1f5f9;
+            --card-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar */
+        .admin-sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+            color: #cbd5e1;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1030;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease;
+            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+        }
+
+        .sidebar-brand {
+            padding: 1.35rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .sidebar-brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+        }
+
+        .sidebar-section-label {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #64748b;
+            font-weight: 700;
+            padding: 1.25rem 1.5rem 0.5rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            padding: 0 0.75rem;
+            margin: 0;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.72rem 1rem;
+            color: #cbd5e1;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.92rem;
+            margin-bottom: 0.25rem;
+            transition: all 0.18s ease;
+            text-decoration: none;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(90deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        /* Main content */
+        .admin-main {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navbar */
+        .admin-topbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--card-border);
+            padding: 0.9rem 1.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+        }
+
+        /* Hero Banner Admin */
+        .admin-header-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+            color: #ffffff;
+            border-radius: 18px;
+            padding: 1.75rem 2rem;
+            box-shadow: 0 12px 28px rgba(30, 58, 138, 0.16);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .admin-header-banner::after {
+            content: "";
+            position: absolute;
+            right: -40px;
+            top: -40px;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.07);
+            pointer-events: none;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.35rem;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            height: 100%;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+        }
+
+        /* Filter & Table Card */
+        .surface-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.03);
+        }
+
+        .filter-pill {
+            border-radius: 999px;
+            padding: 0.45rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid #cbd5e1;
+            background-color: #ffffff;
+            color: #334155;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+
+        .filter-pill:hover {
+            background-color: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .filter-pill.active-all {
+            background-color: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        .filter-pill.active-pending {
+            background-color: #f59e0b;
+            border-color: #f59e0b;
+            color: #ffffff;
+        }
+
+        .filter-pill.active-shipping {
+            background-color: #0284c7;
+            border-color: #0284c7;
+            color: #ffffff;
+        }
+
+        .filter-pill.active-completed {
+            background-color: #16a34a;
+            border-color: #16a34a;
+            color: #ffffff;
+        }
+
+        .filter-pill.active-cancelled {
+            background-color: #dc2626;
+            border-color: #dc2626;
+            color: #ffffff;
+        }
+
+        /* Custom Table */
+        .table-orders thead th {
+            background-color: #f8fafc;
+            color: #475569;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 700;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0.95rem 1rem;
+            white-space: nowrap;
+        }
+
+        .table-orders tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.92rem;
+        }
+
+        .table-orders tbody tr:hover {
+            background-color: #f8fafc;
+        }
+
+        .order-id-badge {
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.92rem;
+            background-color: #eff6ff;
+            color: #1d4ed8;
+            padding: 0.3rem 0.65rem;
+            border-radius: 8px;
+            border: 1px solid #bfdbfe;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.38rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background-color: #fef3c7;
+            color: #b45309;
+            border: 1px solid #fde68a;
+        }
+
+        .status-shipping {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+        }
+
+        .status-completed {
+            background-color: #dcfce7;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+        }
+
+        .status-cancelled {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #1e293b;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 991.98px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+            .admin-sidebar.show {
+                transform: translateX(0);
+            }
+            .admin-main {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR QUẢN TRỊ -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <a href="#" class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+                <i class="bi bi-phone-fill"></i>
+            </div>
+            <div>
+                <div class="fw-bold fs-5 lh-1">PhoneStore</div>
+                <small class="text-info fw-semibold" style="font-size: 0.72rem;">ADMIN PORTAL</small>
+            </div>
+        </a>
+
+        <div class="sidebar-section-label">Tổng quan & Bán hàng</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="#" class="nav-link">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Bảng điều khiển</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link active">
+                    <i class="bi bi-receipt-cutoff"></i>
+                    <span>Quản lý đơn hàng</span>
+                    <span class="badge bg-warning text-dark ms-auto rounded-pill" id="sidebarPendingBadge">2</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link">
+                    <i class="bi bi-box-seam"></i>
+                    <span>Kho điện thoại</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link">
+                    <i class="bi bi-tags"></i>
+                    <span>Danh mục hãng</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-section-label">Hệ thống & Khách hàng</div>
+        <ul class="sidebar-nav">
+            <li>
+                <a href="#" class="nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Tài khoản khách hàng</span>
+                </a>
+            </li>
+            <li>
+                <a href="#" class="nav-link">
+                    <i class="bi bi-bar-chart-line"></i>
+                    <span>Báo cáo doanh thu</span>
+                </a>
+            </li>
+            <li>
+                <a href="/Product/Index" class="nav-link text-info">
+                    <i class="bi bi-shop"></i>
+                    <span>Xem giao diện khách</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="avatar-circle bg-primary text-white">AD</div>
+                <div class="overflow-hidden">
+                    <div class="text-white fw-semibold small text-truncate">Quản Trị Viên</div>
+                    <div class="text-secondary small text-truncate" style="font-size: 0.75rem;">admin@phonestore.local</div>
+                </div>
+            </div>
+            <a href="/Account/Logout" class="btn btn-outline-danger btn-sm w-100">
+                <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
             </a>
         </div>
-    </div>
-</div>
+    </aside>
 
-<!-- Bảng danh sách đơn hàng -->
-<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-            <thead class="table-dark">
-                <tr>
-                    <th class="ps-4">Mã đơn</th>
-                    <th>Người nhận</th>
-                    <th>Số điện thoại</th>
-                    <th>Ngày đặt</th>
-                    <th class="text-end">Tổng tiền</th>
-                    <th class="text-center">Trạng thái</th>
-                    <th class="text-end pe-4">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (Model == null || !Model.Any())
-                {
+    <!-- KHU VỰC NỘI DUNG CHÍNH -->
+    <div class="admin-main">
+        <!-- Topbar -->
+        <header class="admin-topbar d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-secondary d-lg-none" type="button" id="btnToggleSidebar">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0 small">
+                        <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Admin</a></li>
+                        <li class="breadcrumb-item active fw-semibold" aria-current="page">Quản lý đơn hàng</li>
+                    </ol>
+                </nav>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+                    <i class="bi bi-circle-fill" style="font-size: 0.5rem;"></i> Hệ thống hoạt động ổn định
+                </span>
+                <a href="/Product/Index" class="btn btn-outline-dark btn-sm fw-semibold">
+                    <i class="bi bi-arrow-up-right-square me-1"></i> Trang bán hàng
+                </a>
+            </div>
+        </header>
+
+        <!-- Nội dung trang -->
+        <main class="container-fluid px-3 px-md-4 py-4">
+
+            <!-- Thông báo thao tác (Toast/Alert động) -->
+            <div id="alertContainer"></div>
+
+            <!-- Banner Tiêu đề -->
+            <div class="admin-header-banner mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-8">
+                        <div class="d-inline-flex align-items-center gap-2 bg-white bg-opacity-10 px-3 py-1 rounded-pill small mb-2">
+                            <i class="bi bi-shield-check text-warning"></i>
+                            <span>Phân hệ Quản trị & Điều phối kho tự động</span>
+                        </div>
+                        <h1 class="fw-bold h2 mb-2">Quản Lý Đơn Hàng</h1>
+                        <p class="mb-0 text-light opacity-75">
+                            Theo dõi đơn đặt hàng mới theo thời gian thực, duyệt chuyển trạng thái giao hàng hoặc hủy đơn tự động hoàn trả tồn kho.
+                        </p>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <button type="button" class="btn btn-light fw-bold px-4 py-2 shadow-sm" onclick="resetAllFilters()">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Làm mới dữ liệu
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 THẺ THỐNG KÊ TỔNG QUAN (KPI) -->
+            <div class="row g-3 g-md-4 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="text-muted small fw-semibold">Tổng đơn hàng</div>
+                                <div class="fs-3 fw-bold mt-1" id="kpiTotalOrders">0</div>
+                            </div>
+                            <div class="kpi-icon bg-primary-subtle text-primary">
+                                <i class="bi bi-bag-check-fill"></i>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Tất cả đơn phát sinh trên hệ thống</div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="text-muted small fw-semibold">Chờ xác nhận</div>
+                                <div class="fs-3 fw-bold text-warning mt-1" id="kpiPendingOrders">0</div>
+                            </div>
+                            <div class="kpi-icon bg-warning-subtle text-warning">
+                                <i class="bi bi-hourglass-split"></i>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Cần nhân viên kiểm tra & duyệt giao</div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="text-muted small fw-semibold">Đang vận chuyển</div>
+                                <div class="fs-3 fw-bold text-info mt-1" id="kpiShippingOrders">0</div>
+                            </div>
+                            <div class="kpi-icon bg-info-subtle text-info">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Đã xuất kho và bàn giao đơn vị ship</div>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <div class="text-muted small fw-semibold">Doanh thu hoàn tất</div>
+                                <div class="fs-4 fw-bold text-success mt-1" id="kpiRevenue">0 VNĐ</div>
+                            </div>
+                            <div class="kpi-icon bg-success-subtle text-success">
+                                <i class="bi bi-currency-dollar"></i>
+                            </div>
+                        </div>
+                        <div class="small text-muted">Tính trên các đơn đã giao thành công</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BỘ LỌC TRẠNG THÁI & TÌM KIẾM -->
+            <div class="surface-card p-3 p-md-4 mb-4">
+                <div class="row g-3 align-items-center justify-content-between">
+                    <!-- Nhóm nút lọc trạng thái -->
+                    <div class="col-xl-7">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="small fw-bold text-muted me-1">
+                                <i class="bi bi-funnel me-1"></i>Lọc trạng thái:
+                            </span>
+                            <button type="button" class="filter-pill active-all" data-status="all" onclick="filterByStatus('all', this)">
+                                Tất cả (<span id="countAll">0</span>)
+                            </button>
+                            <button type="button" class="filter-pill" data-status="0" onclick="filterByStatus(0, this)">
+                                Chờ xử lý (<span id="count0">0</span>)
+                            </button>
+                            <button type="button" class="filter-pill" data-status="1" onclick="filterByStatus(1, this)">
+                                Đang giao hàng (<span id="count1">0</span>)
+                            </button>
+                            <button type="button" class="filter-pill" data-status="2" onclick="filterByStatus(2, this)">
+                                Đã hoàn thành (<span id="count2">0</span>)
+                            </button>
+                            <button type="button" class="filter-pill" data-status="-1" onclick="filterByStatus(-1, this)">
+                                Đã hủy (<span id="count-1">0</span>)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ô tìm kiếm nhanh -->
+                    <div class="col-xl-5">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">
+                                <i class="bi bi-search text-muted"></i>
+                            </span>
+                            <input type="text" id="searchOrderInput" class="form-control border-start-0"
+                                   placeholder="Tìm theo mã đơn (#1001), tên người nhận, SĐT..."
+                                   oninput="renderOrdersTable()" />
+                            <button class="btn btn-outline-secondary" type="button" onclick="clearSearch()">Xóa</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BẢNG DANH SÁCH ĐƠN HÀNG -->
+            <div class="surface-card overflow-hidden">
+                <div class="px-4 py-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+                    <h5 class="fw-bold mb-0 fs-6">
+                        <i class="bi bi-table me-2 text-primary"></i>Danh sách đơn đặt hàng
+                    </h5>
+                    <span class="small text-muted" id="showingSummary">Hiển thị 0 đơn hàng</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-orders mb-0">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Mã đơn</th>
+                                <th>Người nhận & Địa chỉ</th>
+                                <th>Số điện thoại</th>
+                                <th>Sản phẩm đặt</th>
+                                <th>Ngày đặt</th>
+                                <th class="text-end">Tổng tiền</th>
+                                <th class="text-center">Trạng thái</th>
+                                <th class="text-end pe-4">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <!-- Dữ liệu sẽ được render bằng JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Trạng thái trống khi lọc không có kết quả -->
+                <div id="emptyStateBox" class="text-center py-5 px-3 d-none">
+                    <div class="mb-3">
+                        <i class="bi bi-inbox fs-1 text-secondary"></i>
+                    </div>
+                    <h5 class="fw-bold text-secondary">Không tìm thấy đơn hàng nào</h5>
+                    <p class="text-muted small mb-3">
+                        Không có đơn hàng nào khớp với trạng thái hoặc từ khóa tìm kiếm hiện tại.
+                    </p>
+                    <button type="button" class="btn btn-primary btn-sm px-4" onclick="resetAllFilters()">
+                        Hiển thị tất cả đơn hàng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-4 pt-3 border-top d-flex flex-column flex-sm-row justify-content-between align-items-center small text-muted">
+                <span>&copy; 2026 PhoneStore PRO - Hệ thống quản lý bán điện thoại trực tuyến.</span>
+                <span>Phiên bản giao diện quản trị hoàn chỉnh</span>
+            </footer>
+        </main>
+    </div>
+
+    <!-- MODAL CHI TIẾT ĐƠN HÀNG & DUYỆT TRẠNG THÁI -->
+    <div class="modal fade" id="orderDetailModal" tabindex="-1" aria-labelledby="orderDetailModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header bg-dark text-white rounded-top-4">
+                    <h5 class="modal-title fw-bold" id="orderDetailModalLabel">
+                        <i class="bi bi-receipt me-2 text-warning"></i>Chi Tiết Đơn Hàng <span id="modalOrderCode">#0</span>
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+
+                <div class="modal-body p-4">
+                    <div class="row g-4">
+                        <!-- Thông tin khách hàng -->
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <h6 class="fw-bold mb-3 text-primary">
+                                    <i class="bi bi-person-lines-fill me-1"></i> Thông tin giao hàng
+                                </h6>
+                                <p class="mb-2 small"><strong>Người nhận:</strong> <span id="modalReceiverName"></span></p>
+                                <p class="mb-2 small"><strong>Số điện thoại:</strong> <span id="modalReceiverPhone"></span></p>
+                                <p class="mb-2 small"><strong>Địa chỉ:</strong> <span id="modalShippingAddress"></span></p>
+                                <p class="mb-2 small"><strong>Ngày đặt:</strong> <span id="modalOrderDate"></span></p>
+                                <p class="mb-0 small"><strong>Ghi chú:</strong> <span id="modalNote" class="text-muted"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Cập nhật trạng thái -->
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 bg-light border h-100">
+                                <h6 class="fw-bold mb-2 text-primary">
+                                    <i class="bi bi-arrow-repeat me-1"></i> Cập nhật trạng thái xử lý
+                                </h6>
+                                <p class="small text-muted mb-3">
+                                    Chọn <strong>Hủy đơn hàng (Hoàn kho)</strong> sẽ tự động cộng trả lại tồn kho sản phẩm.
+                                </p>
+
+                                <input type="hidden" id="modalOrderIdInput" />
+                                <div class="mb-3">
+                                    <label for="modalStatusSelect" class="form-label small fw-semibold">Trạng thái đơn hàng</label>
+                                    <select id="modalStatusSelect" class="form-select">
+                                        <option value="0">0 - Chờ xử lý</option>
+                                        <option value="1">1 - Đang giao hàng</option>
+                                        <option value="2">2 - Đã hoàn thành</option>
+                                        <option value="-1">-1 - Hủy đơn hàng (Hoàn kho)</option>
+                                    </select>
+                                </div>
+
+                                <div id="modalClosedNotice" class="alert alert-warning small py-2 mb-0 d-none">
+                                    <i class="bi bi-lock-fill me-1"></i> Đơn hàng đã đóng (Hoàn thành hoặc Đã hủy), không thể sửa đổi thêm.
+                                </div>
+
+                                <button type="button" id="btnSaveOrderStatus" class="btn btn-primary w-100 fw-semibold" onclick="saveOrderStatus()">
+                                    <i class="bi bi-check2-circle me-1"></i> Lưu cập nhật trạng thái
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng sản phẩm trong đơn -->
+                    <div class="mt-4">
+                        <h6 class="fw-bold mb-2">Danh sách điện thoại trong đơn</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered align-middle mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tên điện thoại</th>
+                                        <th class="text-end">Đơn giá</th>
+                                        <th class="text-center">SL</th>
+                                        <th class="text-end">Thành tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modalItemsTableBody"></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
+                            <span class="fw-bold">Tổng thanh toán (COD):</span>
+                            <span class="fs-5 fw-bold text-danger" id="modalTotalAmount">0 VNĐ</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng cửa sổ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Dữ liệu mẫu mô phỏng các đơn hàng thực tế từ CSDL
+        let ordersData = [
+            {
+                id: 1005,
+                receiverName: "Nguyễn Minh Khang",
+                receiverPhone: "0908 112 233",
+                shippingAddress: "72 Lê Thánh Tôn, Phường Bến Nghé, Quận 1, TP.HCM",
+                orderDate: "03/12/2026 01:15",
+                note: "Giao giờ hành chính, gọi trước 15 phút",
+                status: 0,
+                items: [
+                    { name: "iPhone 16 Pro Max 256GB - Titan Sa Mạc", unitPrice: 34990000, quantity: 1 }
+                ]
+            },
+            {
+                id: 1004,
+                receiverName: "Trần Thị Thảo Vy",
+                receiverPhone: "0912 456 789",
+                shippingAddress: "145 Nguyễn Thị Minh Khai, Quận 3, TP.HCM",
+                orderDate: "02/12/2026 19:40",
+                note: "Kiểm tra nguyên seal trước khi thanh toán",
+                status: 0,
+                items: [
+                    { name: "Samsung Galaxy S25 Ultra 512GB", unitPrice: 31990000, quantity: 1 },
+                    { name: "Sạc nhanh Samsung 45W chính hãng", unitPrice: 990000, quantity: 1 }
+                ]
+            },
+            {
+                id: 1003,
+                receiverName: "Lê Hoàng Nam",
+                receiverPhone: "0987 654 321",
+                shippingAddress: "28 Võ Văn Ngân, TP. Thủ Đức, TP.HCM",
+                orderDate: "02/12/2026 14:20",
+                note: "",
+                status: 1,
+                items: [
+                    { name: "Xiaomi 14T Pro 512GB", unitPrice: 16990000, quantity: 2 }
+                ]
+            },
+            {
+                id: 1002,
+                receiverName: "Phạm Quốc Bảo",
+                receiverPhone: "0933 889 900",
+                shippingAddress: "89 Phan Xích Long, Quận Phú Nhuận, TP.HCM",
+                orderDate: "01/12/2026 10:05",
+                note: "Xuất hóa đơn VAT công ty",
+                status: 2,
+                items: [
+                    { name: "iPhone 16 Pro 128GB", unitPrice: 28990000, quantity: 1 }
+                ]
+            },
+            {
+                id: 1001,
+                receiverName: "Đặng Thu Hà",
+                receiverPhone: "0977 334 556",
+                shippingAddress: "12 Cộng Hòa, Quận Tân Bình, TP.HCM",
+                orderDate: "30/11/2026 16:50",
+                note: "Khách báo đổi sang màu khác nên hủy đơn",
+                status: -1,
+                items: [
+                    { name: "Samsung Galaxy Z Flip6 256GB", unitPrice: 24990000, quantity: 1 }
+                ]
+            }
+        ];
+
+        let currentFilterStatus = 'all';
+        let orderModalInstance = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            orderModalInstance = new bootstrap.Modal(document.getElementById("orderDetailModal"));
+
+            const btnToggle = document.getElementById("btnToggleSidebar");
+            const sidebar = document.getElementById("adminSidebar");
+            if (btnToggle && sidebar) {
+                btnToggle.addEventListener("click", () => {
+                    sidebar.classList.toggle("show");
+                });
+            }
+
+            updateDashboardStats();
+            renderOrdersTable();
+        });
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString("vi-VN") + " VNĐ";
+        }
+
+        function getOrderTotal(order) {
+            return order.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+        }
+
+        function getInitials(fullName) {
+            const parts = fullName.trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+            return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+        }
+
+        function getStatusBadgeHtml(status) {
+            switch (status) {
+                case 0:
+                    return `<span class="status-badge status-pending"><i class="bi bi-clock-history"></i> Chờ xử lý</span>`;
+                case 1:
+                    return `<span class="status-badge status-shipping"><i class="bi bi-truck"></i> Đang giao hàng</span>`;
+                case 2:
+                    return `<span class="status-badge status-completed"><i class="bi bi-check-circle-fill"></i> Đã hoàn thành</span>`;
+                case -1:
+                    return `<span class="status-badge status-cancelled"><i class="bi bi-x-circle-fill"></i> Đã hủy</span>`;
+                default:
+                    return `<span class="badge bg-secondary">Không rõ</span>`;
+            }
+        }
+
+        function updateDashboardStats() {
+            const total = ordersData.length;
+            const pending = ordersData.filter(o => o.status === 0).length;
+            const shipping = ordersData.filter(o => o.status === 1).length;
+            const completed = ordersData.filter(o => o.status === 2).length;
+            const cancelled = ordersData.filter(o => o.status === -1).length;
+
+            const revenue = ordersData
+                .filter(o => o.status === 2)
+                .reduce((sum, o) => sum + getOrderTotal(o), 0);
+
+            document.getElementById("kpiTotalOrders").textContent = total;
+            document.getElementById("kpiPendingOrders").textContent = pending;
+            document.getElementById("kpiShippingOrders").textContent = shipping;
+            document.getElementById("kpiRevenue").textContent = formatCurrency(revenue);
+
+            document.getElementById("countAll").textContent = total;
+            document.getElementById("count0").textContent = pending;
+            document.getElementById("count1").textContent = shipping;
+            document.getElementById("count2").textContent = completed;
+            document.getElementById("count-1").textContent = cancelled;
+            document.getElementById("sidebarPendingBadge").textContent = pending;
+        }
+
+        function filterByStatus(status, btnElement) {
+            currentFilterStatus = status;
+
+            document.querySelectorAll(".filter-pill").forEach(btn => {
+                btn.classList.remove("active-all", "active-pending", "active-shipping", "active-completed", "active-cancelled");
+            });
+
+            if (status === 'all') btnElement.classList.add("active-all");
+            else if (status === 0) btnElement.classList.add("active-pending");
+            else if (status === 1) btnElement.classList.add("active-shipping");
+            else if (status === 2) btnElement.classList.add("active-completed");
+            else if (status === -1) btnElement.classList.add("active-cancelled");
+
+            renderOrdersTable();
+        }
+
+        function clearSearch() {
+            document.getElementById("searchOrderInput").value = "";
+            renderOrdersTable();
+        }
+
+        function resetAllFilters() {
+            document.getElementById("searchOrderInput").value = "";
+            const defaultBtn = document.querySelector('.filter-pill[data-status="all"]');
+            filterByStatus('all', defaultBtn);
+        }
+
+        function renderOrdersTable() {
+            const tbody = document.getElementById("ordersTableBody");
+            const emptyBox = document.getElementById("emptyStateBox");
+            const keyword = document.getElementById("searchOrderInput").value.trim().toLowerCase();
+
+            const filtered = ordersData.filter(order => {
+                const matchStatus = currentFilterStatus === 'all' || order.status === currentFilterStatus;
+                const matchKeyword = !keyword ||
+                    `#${order.id}`.includes(keyword) ||
+                    order.id.toString().includes(keyword) ||
+                    order.receiverName.toLowerCase().includes(keyword) ||
+                    order.receiverPhone.toLowerCase().includes(keyword) ||
+                    order.shippingAddress.toLowerCase().includes(keyword);
+
+                return matchStatus && matchKeyword;
+            });
+
+            document.getElementById("showingSummary").textContent = `Hiển thị ${filtered.length} / ${ordersData.length} đơn hàng`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = "";
+                emptyBox.classList.remove("d-none");
+                return;
+            }
+
+            emptyBox.classList.add("d-none");
+
+            tbody.innerHTML = filtered.map(order => {
+                const total = getOrderTotal(order);
+                const firstItem = order.items[0]?.name || "Sản phẩm";
+                const extraCount = order.items.length > 1 ? ` (+${order.items.length - 1} SP khác)` : "";
+
+                return `
                     <tr>
-                        <td colspan="7" class="text-center py-5 text-muted">
-                            Không có đơn hàng nào thuộc trạng thái đang chọn.
+                        <td class="ps-4">
+                            <span class="order-id-badge">#${order.id}</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="avatar-circle">${getInitials(order.receiverName)}</div>
+                                <div>
+                                    <div class="fw-bold text-dark">${order.receiverName}</div>
+                                    <div class="text-muted small text-truncate" style="max-width: 240px;" title="${order.shippingAddress}">
+                                        ${order.shippingAddress}
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="fw-medium">${order.receiverPhone}</td>
+                        <td>
+                            <div class="fw-medium text-dark">${firstItem}</div>
+                            <small class="text-muted">SL: ${order.items.reduce((s, i) => s + i.quantity, 0)} máy${extraCount}</small>
+                        </td>
+                        <td class="text-muted small">${order.orderDate}</td>
+                        <td class="text-end fw-bold text-danger">${formatCurrency(total)}</td>
+                        <td class="text-center">${getStatusBadgeHtml(order.status)}</td>
+                        <td class="text-end pe-4">
+                            <button type="button" class="btn btn-primary btn-sm fw-semibold px-3" onclick="openOrderDetail(${order.id})">
+                                <i class="bi bi-eye me-1"></i> Chi tiết / Duyệt
+                            </button>
                         </td>
                     </tr>
-                }
-                else
-                {
-                    foreach (var order in Model)
-                    {
-                        <tr>
-                            <td class="ps-4 fw-bold">#@order.Id</td>
-                            <td>
-                                <div class="fw-semibold">@order.ReceiverName</div>
-                                <small class="text-muted">@order.ShippingAddress</small>
-                            </td>
-                            <td>@order.ReceiverPhone</td>
-                            <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
-                            <td class="text-end fw-bold text-danger">@order.TotalAmount.ToString("N0") VNĐ</td>
-                            <td class="text-center">
-                                @switch (order.Status)
-                                {
-                                    case 0:
-                                        <span class="badge bg-warning text-dark">Chờ xử lý</span>
-                                        break;
-                                    case 1:
-                                        <span class="badge bg-info text-dark">Đang giao hàng</span>
-                                        break;
-                                    case 2:
-                                        <span class="badge bg-success">Đã hoàn thành</span>
-                                        break;
-                                    case -1:
-                                        <span class="badge bg-danger">Đã hủy</span>
-                                        break;
-                                    default:
-                                        <span class="badge bg-secondary">Không rõ</span>
-                                        break;
-                                }
-                            </td>
-                            <td class="text-end pe-4">
-                                <a asp-controller="AdminOrder" asp-action="Details" asp-route-id="@order.Id"
-                                   class="btn btn-primary btn-sm fw-semibold">
-                                    Chi tiết / Duyệt
-                                </a>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    </div>
-</div>
+                `;
+            }).join("");
+        }
+
+        function openOrderDetail(orderId) {
+            const order = ordersData.find(o => o.id === orderId);
+            if (!order) return;
+
+            document.getElementById("modalOrderIdInput").value = order.id;
+            document.getElementById("modalOrderCode").textContent = `#${order.id}`;
+            document.getElementById("modalReceiverName").textContent = order.receiverName;
+            document.getElementById("modalReceiverPhone").textContent = order.receiverPhone;
+            document.getElementById("modalShippingAddress").textContent = order.shippingAddress;
+            document.getElementById("modalOrderDate").textContent = order.orderDate;
+            document.getElementById("modalNote").textContent = order.note ? order.note : "Không có ghi chú";
+
+            const statusSelect = document.getElementById("modalStatusSelect");
+            const saveBtn = document.getElementById("btnSaveOrderStatus");
+            const closedNotice = document.getElementById("modalClosedNotice");
+
+            statusSelect.value = order.status.toString();
+
+            const isClosed = order.status === 2 || order.status === -1;
+            statusSelect.disabled = isClosed;
+            if (isClosed) {
+                saveBtn.classList.add("d-none");
+                closedNotice.classList.remove("d-none");
+            } else {
+                saveBtn.classList.remove("d-none");
+                closedNotice.classList.add("d-none");
+            }
+
+            const itemsTbody = document.getElementById("modalItemsTableBody");
+            itemsTbody.innerHTML = order.items.map(item => `
+                <tr>
+                    <td class="fw-semibold">${item.name}</td>
+                    <td class="text-end">${formatCurrency(item.unitPrice)}</td>
+                    <td class="text-center">${item.quantity}</td>
+                    <td class="text-end fw-bold">${formatCurrency(item.unitPrice * item.quantity)}</td>
+                </tr>
+            `).join("");
+
+            document.getElementById("modalTotalAmount").textContent = formatCurrency(getOrderTotal(order));
+            orderModalInstance.show();
+        }
+
+        function saveOrderStatus() {
+            const orderId = parseInt(document.getElementById("modalOrderIdInput").value, 10);
+            const newStatus = parseInt(document.getElementById("modalStatusSelect").value, 10);
+
+            const order = ordersData.find(o => o.id === orderId);
+            if (!order) return;
+
+            order.status = newStatus;
+            orderModalInstance.hide();
+
+            updateDashboardStats();
+            renderOrdersTable();
+
+            const msg = newStatus === -1
+                ? `Đã hủy đơn hàng #${orderId} và hoàn trả số lượng tồn kho tự động!`
+                : `Đã cập nhật trạng thái đơn hàng #${orderId} thành công!`;
+
+            showAlert(msg, newStatus === -1 ? "warning" : "success");
+        }
+
+        function showAlert(message, type = "success") {
+            const container = document.getElementById("alertContainer");
+            container.innerHTML = `
+                <div class="alert alert-${type} alert-dismissible fade show shadow-sm rounded-3 mb-4" role="alert">
+                    <i class="bi bi-info-circle-fill me-2"></i><strong>Thông báo:</strong> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Đóng"></button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
