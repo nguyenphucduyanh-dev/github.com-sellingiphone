@@ -1,65 +1,52 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
-using PhoneStore.Web.Middlewares;
-using PhoneStore.Web.Models;
+using PhoneStore.Data; // Đổi theo namespace dự án của bạn
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Server=(localdb)\\mssqllocaldb;Database=PhoneStoreMvcDb;Trusted_Connection=True;TrustServerCertificate=True;";
+// 1. Đăng ký DbContext (giữ nguyên chuỗi kết nối SQL Server của bạn)
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+// 2. Đăng ký Web API Controllers (bỏ Views) & cấu hình JSON không bị lỗi vòng lặp tham chiếu
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.ReferenceHandler =
+            System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+    });
 
-builder.Services.AddDistributedMemoryCache();
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(60);
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true;
-});
-
+// 3. Cấu hình Cookie Authentication trả về mã lỗi 401/403 thay vì Redirect sang trang HTML cũ
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Account/Login";
-        options.AccessDeniedPath = "/Account/AccessDenied";
-        options.LogoutPath = "/Account/Logout";
-        options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        options.SlidingExpiration = true;
         options.Cookie.HttpOnly = true;
+        options.Events.OnRedirectToLogin = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        };
     });
 
 builder.Services.AddAuthorization();
-builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Khởi tạo CSDL tự động nếu chưa tồn tại (phù hợp chạy đồ án local)
-using (var scope = app.Services.CreateScope())
-{
-    var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-    dbContext.Database.EnsureCreated();
-}
-
-app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-if (!app.Environment.IsDevelopment())
-{
-    app.UseHsts();
-}
-
-app.UseHttpsRedirection();
-app.UseStaticFiles();
+// 4. Bắt buộc có 2 dòng này để chạy file .html trong thư mục wwwroot
+app.UseDefaultFiles(); // Tự mở wwwroot/index.html khi vào http://localhost:xxxx/
+app.UseStaticFiles();  // Cho phép truy cập /Product/Index.html, /Cart/Index.html...
 
 app.UseRouting();
 
-app.UseSession();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllerRoute(
-    name: "default",
-    pattern: "{controller=Product}/{action=Index}/{id?}");
+// 5. Map các route API (/api/...)
+app.MapControllers();
 
 app.Run();
